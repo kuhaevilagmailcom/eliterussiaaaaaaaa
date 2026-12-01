@@ -100,3 +100,25 @@ dialog[open]{animation:sheet-in .36s cubic-bezier(.18,.84,.25,1.13) both}dialog:
 @keyframes winnerRibbonIn{from{opacity:0;transform:translate(-50%,-50%) rotate(-48deg) scale(.8);filter:blur(3px)}to{opacity:1;transform:translate(-50%,-50%) rotate(-48deg) scale(1);filter:blur(0)}}
 @media(max-width:700px){#results-label{font-size:11px}.section-head:has(#results-label:not([hidden])){align-items:flex-start;flex-direction:column;gap:6px}.prize.has-winner,.prize.no-winner{padding-inline:8px}.winner-ribbon{height:30px;font-size:13px;width:152%;border-radius:7px}.winner-ribbon.is-long{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.winner-changed{animation:none}}
+
+/* Revision 11: secret first prize — animated RGB frame, no extra network assets. */
+@property --secret-angle{syntax:'<angle>';initial-value:0deg;inherits:false}
+.prize.is-secret,.prize.is-secret.has-winner,.prize.is-secret.no-winner{
+  --secret-angle:0deg;border:2px solid transparent;
+  background:radial-gradient(ellipse at 50% 40%,#35263e 0%,#211925 48%,#17141c 100%) padding-box,
+    conic-gradient(from var(--secret-angle),#ff368f,#a855ff,#38bfff,#38f2b0,#f6ef69,#ff7449,#ff368f) border-box;
+  box-shadow:0 0 17px #b450fa40,inset 0 0 22px #9f53e415;
+  animation:secretRgb 4s linear infinite;
+}
+.prize.is-secret strong{color:#fff;font-weight:900;letter-spacing:-.03em}
+.prize.is-secret small{color:#cdb6db;font-size:11px}
+.prize.is-secret .prize-number{color:#f3c7ff}
+.prize.is-secret .mystery-art,.is-secret-dialog .mystery-art{filter:drop-shadow(0 0 10px #d289ff80);animation:mysteryFloat 3s ease-in-out infinite}
+.prize.is-secret:before{background:radial-gradient(ellipse at var(--mx,50%) var(--my,50%),#d47dff55,transparent 70%)}
+@media(hover:hover){.prize.is-secret:hover{border-color:transparent;box-shadow:0 0 26px #b450fa65,0 10px 24px #0005}.prize.is-secret:hover .mystery-art{filter:drop-shadow(0 0 17px #eaacffbb)}}
+.prize.is-secret:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#prize-dialog.is-secret-dialog{border-color:#b875ee;box-shadow:0 25px 100px #0009,0 0 45px #a454e63a}
+@keyframes secretRgb{to{--secret-angle:360deg}}
+@keyframes mysteryFloat{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@media(max-width:700px){.prize.is-secret strong{font-size:clamp(12px,3.8vw,15px)}.prize.is-secret small{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.prize.is-secret,.prize.is-secret .mystery-art,.is-secret-dialog .mystery-art{animation:none}}
