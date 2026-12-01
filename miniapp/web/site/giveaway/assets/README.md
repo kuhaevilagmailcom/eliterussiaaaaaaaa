@@ -1,2 +1,1 @@
-# Assets
-Add supplied cropped logos as anon.png, vpn.png, er.png and the supplied background as background.png. The page uses standalone files, not inline base64. Existing VPN logo and vector illustrations are temporary fallbacks.
+Original supplied background and three logos are optimized standalone WebP files. heading.webp reproduces the title artwork from the supplied reference. No inline base64. Final prizes and event settings are configured in config.js.
