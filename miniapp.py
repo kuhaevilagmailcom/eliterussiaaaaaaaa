@@ -622,6 +622,58 @@ class MiniAppServer:
         return web.Response(text=html, content_type="text/html",
                             headers={"Cache-Control": "public, max-age=60"})
 
+
+    async def public_giveaway_application(self, request: web.Request) -> web.Response:
+        # Only same-site, explicitly consented submissions are accepted.
+        origin = request.headers.get("Origin", "")
+        if origin not in {"https://mgnvpn.ru", "https://www.mgnvpn.ru"}:
+            raise _json_error(403, "Недопустимый источник запроса")
+        identity = self._client_identity(request)
+        self._rate_limit("giveaway:ip:" + identity, limit=3, window_seconds=300)
+        self._rate_limit("giveaway:global", limit=60, window_seconds=60)
+        if request.content_type != "application/json" or (request.content_length or 0) > 1024:
+            raise _json_error(400, "Некорректная заявка")
+        try:
+            payload = await request.json()
+        except (ValueError, TypeError):
+            raise _json_error(400, "Некорректная заявка")
+        if not isinstance(payload, dict) or payload.get("consent") is not True:
+            raise _json_error(400, "Необходимо согласие на передачу данных")
+        username = str(payload.get("username") or "").strip().lstrip("@")
+        if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{3,30}[A-Za-z0-9]", username):
+            raise _json_error(400, "Введите корректный Telegram-юзернейм")
+        admins = {int(value) for value in self.config.admin_ids if int(value) > 0}
+        raw_recipient = os.environ.get("GIVEAWAY_NOTIFY_CHAT_ID", "").strip()
+        if raw_recipient:
+            if not raw_recipient.isdigit() or int(raw_recipient) not in admins:
+                raise _json_error(503, "Регистрация временно недоступна")
+            recipient = int(raw_recipient)
+        elif len(admins) == 1:
+            recipient = next(iter(admins))
+        else:
+            raise _json_error(503, "Регистрация временно недоступна")
+        try:
+            ip = str(ipaddress.ip_address(identity))
+        except ValueError:
+            ip = "Не определён"
+        # Restrict the notification to the designated administrator. No IP
+        # address or username is placed into public responses or application logs.
+        self._rate_limit("giveaway:user:" + username.lower(), limit=1, window_seconds=300)
+        try:
+            await asyncio.wait_for(self.bot.send_message(
+                recipient,
+                "🎁 <b>Новая заявка на новогодний розыгрыш</b>\n\n"
+                f"Telegram: @{escape(username)} (введён вручную, не подтверждён)\n"
+                f"IP: <code>{escape(ip)}</code>\n"
+                "Согласие на передачу данных: получено",
+                parse_mode="HTML",
+            ), timeout=12)
+        except Exception as exc:
+            logger.warning("Giveaway notification failed: %s", type(exc).__name__)
+            self._rate_events.pop("giveaway:user:" + username.lower(), None)
+            raise _json_error(503, "Не удалось отправить заявку. Попробуйте позже")
+        return web.json_response({"ok": True})
+
     async def agreement(self, request: web.Request) -> web.StreamResponse:
         raise web.HTTPFound(location="https://telegra.ph/PUBLICHNAYA-OFERTA-08-12-15")
 
@@ -2296,6 +2348,7 @@ class MiniAppServer:
         app.router.add_get("/api/miniapp/health", self.health)
         app.router.add_get("/api/miniapp/ready", self.readiness)
         app.router.add_get("/api/public/catalog", self.public_catalog)
+        app.router.add_post("/api/public/giveaway/application", self.public_giveaway_application)
         app.router.add_post("/webhooks/rollypay", self.rollypay_webhook)
         app.router.add_get("/payments/post-removal/success", self.post_removal_result)
         app.router.add_get("/payments/post-removal/fail", self.post_removal_result)
