@@ -623,6 +623,20 @@ class MiniAppServer:
                             headers={"Cache-Control": "public, max-age=60"})
 
 
+    async def giveaway_landing(self, request: web.Request) -> web.StreamResponse:
+        index = self.web_dir / "site" / "giveaway" / "index.html"
+        if not index.exists():
+            raise web.HTTPNotFound(text="Giveaway site files are missing")
+        return web.FileResponse(index, headers={"Cache-Control": "no-store"})
+
+    async def public_giveaway_status(self, request: web.Request) -> web.Response:
+        _, unique, _ = await self.db.new_year_applications_page(page_size=1)
+        return web.json_response({
+            "participants": unique,
+            "server_time": utcnow().isoformat(),
+            "end_at": "2027-01-01T00:00:00+05:00",
+        })
+
     async def public_giveaway_application(self, request: web.Request) -> web.Response:
         # Only same-site submissions are accepted.
         origin = request.headers.get("Origin", "")
@@ -2327,7 +2341,9 @@ class MiniAppServer:
             client_max_size=64 * 1024,
             middlewares=[security_headers],
         )
-        app.router.add_get("/", self.landing)
+        app.router.add_get("/", self.giveaway_landing)
+        app.router.add_get("/vpn", self.landing)
+        app.router.add_get("/vpn/", self.landing)
         app.router.add_get("/agreement", self.agreement)
         app.router.add_get("/agreement/", self.agreement)
         app.router.add_get("/privacy", self.privacy)
@@ -2342,6 +2358,7 @@ class MiniAppServer:
         app.router.add_get("/api/miniapp/health", self.health)
         app.router.add_get("/api/miniapp/ready", self.readiness)
         app.router.add_get("/api/public/catalog", self.public_catalog)
+        app.router.add_get("/api/public/giveaway/status", self.public_giveaway_status)
         app.router.add_post("/api/public/giveaway/application", self.public_giveaway_application)
         app.router.add_post("/webhooks/rollypay", self.rollypay_webhook)
         app.router.add_get("/payments/post-removal/success", self.post_removal_result)
