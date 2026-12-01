@@ -8,6 +8,24 @@ function tick(){
  ['days','hours','minutes','seconds'].forEach((id,i)=>{const el=document.getElementById(id);if(el){const v=String(vals[i]).padStart(2,'0');if(el.textContent!==v)el.textContent=v}});
  if(remaining===0){join.disabled=true;join.textContent='Розыгрыш завершён'}
 }
+function renderWinners(data){
+ if(!data.drawn||!Array.isArray(data.winners))return;
+ const label=$('#results-label');if(label)label.hidden=false;
+ const heading=$('#prize-heading');if(heading)heading.textContent='Итоги розыгрыша';
+ for(const item of data.winners){
+  if(!Number.isInteger(item.place)||item.place<1||item.place>52)continue;
+  const card=document.querySelector('.prize[data-place="'+item.place+'"]');if(!card)continue;
+  const winner=typeof item.username==='string'&&/^[A-Za-z0-9_]{5,32}$/.test(item.username)?item.username:'';
+  const revision=String(item.revision||0);
+  if(card.dataset.drawn==='1'&&card.dataset.winner===winner&&card.dataset.revision===revision)continue;
+  const updated=card.dataset.drawn==='1';card.dataset.drawn='1';card.dataset.winner=winner;card.dataset.revision=revision;
+  card.classList.toggle('has-winner',Boolean(winner));card.classList.toggle('no-winner',!winner);
+  let ribbon=card.querySelector('.winner-ribbon');if(!ribbon){ribbon=document.createElement('span');ribbon.className='winner-ribbon';card.append(ribbon)}
+  ribbon.textContent=winner?'@'+winner:'Нет победителя';ribbon.title=ribbon.textContent;
+  card.setAttribute('aria-label','Приз '+item.place+' · '+ribbon.textContent);
+  if(updated){ribbon.classList.remove('winner-changed');void ribbon.offsetWidth;ribbon.classList.add('winner-changed')}
+ }
+}
 async function refresh(){
  if(busy)return;busy=true;const sent=Date.now();
  try{
@@ -17,6 +35,7 @@ async function refresh(){
   if(Number.isFinite(now))offset=now-(sent+Date.now())/2;
   if(Number.isFinite(end))deadline=end;
   if(Number.isInteger(data.participants)&&data.participants>=0){const value=fmt.format(data.participants);if(counter.textContent!==value){counter.textContent=value;counter.classList.remove('count-pop');void counter.offsetWidth;counter.classList.add('count-pop')}}
+  renderWinners(data);
   tick();
  }catch{}finally{busy=false}
 }

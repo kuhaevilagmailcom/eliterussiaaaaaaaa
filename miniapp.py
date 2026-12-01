@@ -36,7 +36,7 @@ from catalog import (
     plan_savings_rub,
     rub_to_stars,
 )
-from db import Database, from_iso, utcnow
+from db import Database, NEW_YEAR_END, from_iso, utcnow
 from device_identity import (
     enrich_h1_devices,
     merge_profiles_with_panel_ips,
@@ -630,11 +630,15 @@ class MiniAppServer:
         return web.FileResponse(index, headers={"Cache-Control": "no-store"})
 
     async def public_giveaway_status(self, request: web.Request) -> web.Response:
+        await self.db.ensure_new_year_draw()
         _, unique, _ = await self.db.new_year_applications_page(page_size=1)
+        draw, slots = await self.db.new_year_results()
         return web.json_response({
             "participants": unique,
+            "drawn": bool(draw),
+            "winners": [{"place": s["place"], "username": s["username"], "revision": s["revision"]} for s in slots] if draw else [],
             "server_time": utcnow().isoformat(),
-            "end_at": "2027-01-01T00:00:00+05:00",
+            "end_at": NEW_YEAR_END,
         })
 
     async def public_giveaway_application(self, request: web.Request) -> web.Response:
@@ -642,7 +646,7 @@ class MiniAppServer:
         origin = request.headers.get("Origin", "")
         if origin not in {"https://mgnvpn.ru", "https://www.mgnvpn.ru"}:
             raise _json_error(403, "Недопустимый источник запроса")
-        if utcnow() >= from_iso("2027-01-01T00:00:00+05:00"):
+        if utcnow() >= from_iso(NEW_YEAR_END):
             raise _json_error(409, "Приём заявок завершён")
         self._rate_limit("giveaway:global", limit=60, window_seconds=60)
         if request.content_type != "application/json" or (request.content_length or 0) > 1024:
@@ -668,7 +672,10 @@ class MiniAppServer:
             raise _json_error(503, "Регистрация временно недоступна")
         # Persist registrations independently from Telegram delivery.
         self._rate_limit("giveaway:user:" + username.lower(), limit=3, window_seconds=300)
-        created, total = await self.db.record_new_year_application(username)
+        try:
+            created, total = await self.db.record_new_year_application(username)
+        except ValueError:
+            raise _json_error(409, "Приём заявок завершён")
         if created:
             try:
                 await asyncio.wait_for(self.bot.send_message(

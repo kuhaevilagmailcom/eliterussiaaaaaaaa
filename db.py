@@ -25,6 +25,8 @@ from catalog import (
 
 
 GIVEAWAY_POST_RENDER_VERSION = 2
+NEW_YEAR_END = '2027-01-01T00:00:00+05:00'
+NEW_YEAR_PLACES = 52
 
 
 def utcnow() -> datetime:
@@ -54,9 +56,11 @@ class Database:
     async def record_new_year_application(self, username: str) -> tuple[bool, int]:
         username = username.strip().lstrip("@")
         key = username.lower()
-        now = to_iso(utcnow())
         async with aiosqlite.connect(self.path, timeout=15.0) as db:
             await db.execute("BEGIN IMMEDIATE")
+            if utcnow() >= from_iso(NEW_YEAR_END):
+                raise ValueError("Приём заявок завершён")
+            now = to_iso(utcnow())
             cursor = await db.execute(
                 "INSERT OR IGNORE INTO new_year_applications "
                 "(username_key, username, created_at, updated_at) VALUES (?, ?, ?, ?)",
@@ -91,6 +95,86 @@ class Database:
             ) as cursor:
                 rows = [dict(row) for row in await cursor.fetchall()]
         return rows, unique, submissions
+
+    async def ensure_new_year_draw(self) -> bool:
+        """Atomic and idempotent draw, independent of browser traffic."""
+        if utcnow() < from_iso(NEW_YEAR_END):
+            return False
+        async with aiosqlite.connect(self.path, timeout=15.0) as conn:
+            await conn.execute("BEGIN IMMEDIATE")
+            async with conn.execute("SELECT id FROM new_year_draw WHERE id=1") as cur:
+                if await cur.fetchone():
+                    return False
+            async with conn.execute(
+                "SELECT username_key, username FROM new_year_applications WHERE created_at < ?",
+                (to_iso(from_iso(NEW_YEAR_END)),),
+            ) as cur:
+                candidates = await cur.fetchall()
+            selected = secrets.SystemRandom().sample(candidates, min(NEW_YEAR_PLACES, len(candidates)))
+            now = to_iso(utcnow())
+            await conn.execute("INSERT INTO new_year_draw(id, drawn_at) VALUES (1, ?)", (now,))
+            for place in range(1, NEW_YEAR_PLACES + 1):
+                key, name = selected[place - 1] if place <= len(selected) else (None, None)
+                await conn.execute(
+                    "INSERT INTO new_year_slots(place, username_key, username) VALUES (?, ?, ?)",
+                    (place, key, name),
+                )
+                if key:
+                    await conn.execute(
+                        "INSERT INTO new_year_draw_history(place,new_key,reason,created_at) VALUES (?,?,'initial',?)",
+                        (place, key, now),
+                    )
+            await conn.commit()
+        return True
+
+    async def new_year_results(self) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
+        async with aiosqlite.connect(self.path, timeout=15.0) as conn:
+            conn.row_factory = aiosqlite.Row
+            await conn.execute("BEGIN")
+            async with conn.execute("SELECT * FROM new_year_draw WHERE id=1") as cur:
+                draw = await cur.fetchone()
+            async with conn.execute("SELECT * FROM new_year_slots ORDER BY place") as cur:
+                slots = [dict(row) for row in await cur.fetchall()]
+        return (dict(draw) if draw else None), slots
+
+    async def mark_new_year_notified(self) -> None:
+        async with aiosqlite.connect(self.path, timeout=15.0) as conn:
+            await conn.execute("UPDATE new_year_draw SET notified_at=? WHERE id=1 AND notified_at IS NULL", (to_iso(utcnow()),))
+            await conn.commit()
+
+    async def reroll_new_year_place(self, place: int, revision: int, actor_id: int) -> dict[str, Any]:
+        """Only replace the selected place, never reuse a previously drawn name."""
+        if not 1 <= place <= NEW_YEAR_PLACES or utcnow() < from_iso(NEW_YEAR_END):
+            raise ValueError("Розыгрыш ещё не завершён или место неверно.")
+        async with aiosqlite.connect(self.path, timeout=15.0) as conn:
+            conn.row_factory = aiosqlite.Row
+            await conn.execute("BEGIN IMMEDIATE")
+            async with conn.execute("SELECT * FROM new_year_slots WHERE place=?", (place,)) as cur:
+                slot = await cur.fetchone()
+            if not slot or not slot["username_key"]:
+                raise ValueError("У этого места нет победителя.")
+            if int(slot["revision"]) != revision:
+                raise ValueError("Победитель уже изменён. Обновите результаты.")
+            async with conn.execute(
+                "SELECT username_key, username FROM new_year_applications WHERE created_at < ? "
+                "AND username_key NOT IN (SELECT new_key FROM new_year_draw_history WHERE new_key IS NOT NULL)",
+                (to_iso(from_iso(NEW_YEAR_END)),),
+            ) as cur:
+                candidates = await cur.fetchall()
+            replacement = secrets.SystemRandom().choice(candidates) if candidates else None
+            new_key = replacement["username_key"] if replacement else None
+            new_name = replacement["username"] if replacement else None
+            await conn.execute(
+                "UPDATE new_year_slots SET username_key=?, username=?, revision=revision+1 WHERE place=?",
+                (new_key, new_name, place),
+            )
+            await conn.execute(
+                "INSERT INTO new_year_draw_history(place,old_key,new_key,actor_id,reason,created_at) "
+                "VALUES (?,?,?,?,?,?)",
+                (place, slot["username_key"], new_key, actor_id, "subscription_failed", to_iso(utcnow())),
+            )
+            await conn.commit()
+        return {"old_username": slot["username"], "username": new_name, "place": place}
 
     async def init(self) -> None:
         path = Path(self.path)
@@ -225,6 +309,27 @@ class Database:
                     created_at TEXT NOT NULL,
                     updated_at TEXT NOT NULL,
                     submissions INTEGER NOT NULL DEFAULT 1
+                );
+
+                CREATE TABLE IF NOT EXISTS new_year_draw (
+                    id INTEGER PRIMARY KEY CHECK(id = 1),
+                    drawn_at TEXT NOT NULL,
+                    notified_at TEXT
+                );
+                CREATE TABLE IF NOT EXISTS new_year_slots (
+                    place INTEGER PRIMARY KEY CHECK(place BETWEEN 1 AND 52),
+                    username_key TEXT UNIQUE,
+                    username TEXT,
+                    revision INTEGER NOT NULL DEFAULT 0
+                );
+                CREATE TABLE IF NOT EXISTS new_year_draw_history (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    place INTEGER NOT NULL,
+                    old_key TEXT,
+                    new_key TEXT,
+                    actor_id INTEGER,
+                    reason TEXT NOT NULL,
+                    created_at TEXT NOT NULL
                 );
 
                 CREATE TABLE IF NOT EXISTS giveaways (

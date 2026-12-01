@@ -4932,6 +4932,81 @@ def build_router(
         if callback.message:
             await show_admin_business(callback.message, callback.from_user)
 
+    async def render_ny_results(callback: CallbackQuery, requested: int) -> None:
+        await db.ensure_new_year_draw()
+        draw, slots = await db.new_year_results()
+        kb = InlineKeyboardBuilder()
+        if not draw:
+            lines = ["🎄 <b>Итоги новогоднего розыгрыша</b>", "", "Розыгрыш ещё идёт. Итоги — 1 января в 00:00 (Магнитогорск)."]
+        else:
+            size = 8
+            last = (len(slots) - 1) // size
+            page = max(0, min(requested, last))
+            count = sum(bool(s["username"]) for s in slots)
+            lines = ["🏆 <b>Итоги новогоднего розыгрыша</b>", "",
+                     f"Победителей: <b>{count}/52</b> · {page + 1}/{last + 1}",
+                     "Предварительные итоги. Подписки проверяются вручную.", ""]
+            for slot in slots[page * size:(page + 1) * size]:
+                place, name = slot["place"], slot["username"]
+                label = f'@{html.escape(name)}' if name else "Нет победителя"
+                lines.append(f'{place}. {label} · рероллов: {slot["revision"]}')
+                if name:
+                    kb.row(blue_inline_button(f"🔄 Место {place} · @{name}", callback_data=f"admin:nyconfirm:{place}:{slot['revision']}"))
+            nav = []
+            if page:
+                nav.append(blue_inline_button("←", callback_data=f"admin:nyresults:{page-1}", premium_icon=False))
+            if page < last:
+                nav.append(blue_inline_button("→", callback_data=f"admin:nyresults:{page+1}", premium_icon=False))
+            if nav:
+                kb.row(*nav)
+            kb.row(blue_inline_button("Обновить", callback_data=f"admin:nyresults:{page}"))
+        kb.row(blue_inline_button("⬅️ НГ-заявки", callback_data="admin:newyear:0"))
+        await send_screen(callback.message, callback.from_user, "\n".join(lines), reply_markup=kb.as_markup())
+
+    @router.callback_query(F.data.regexp(r"^admin:nyresults:\d{1,2}$"))
+    async def admin_ny_results(callback: CallbackQuery) -> None:
+        if not await has_full_admin_access(callback.from_user.id) or not callback.message or callback.message.chat.type != "private":
+            await safe_callback_answer(callback, "Нет доступа", show_alert=True)
+            return
+        await safe_callback_answer(callback)
+        await render_ny_results(callback, int(callback.data.rsplit(":", 1)[-1]))
+
+    @router.callback_query(F.data.regexp(r"^admin:nyconfirm:\d{1,2}:\d{1,8}$"))
+    async def admin_ny_confirm(callback: CallbackQuery) -> None:
+        if not await has_full_admin_access(callback.from_user.id) or not callback.message or callback.message.chat.type != "private":
+            await safe_callback_answer(callback, "Нет доступа", show_alert=True)
+            return
+        place, revision = map(int, callback.data.split(":")[-2:])
+        _, slots = await db.new_year_results()
+        slot = next((s for s in slots if s["place"] == place and s["revision"] == revision and s["username"]), None)
+        if not slot:
+            await safe_callback_answer(callback, "Результат изменён, обновите список", show_alert=True)
+            return
+        kb = InlineKeyboardBuilder()
+        kb.row(blue_inline_button("Подтвердить реролл", callback_data=f"admin:nyreroll:{place}:{revision}"))
+        kb.row(blue_inline_button("Отмена", callback_data=f"admin:nyresults:{(place-1)//8}"))
+        await safe_callback_answer(callback)
+        await send_screen(callback.message, callback.from_user,
+                          f'Место <b>{place}</b> · @{html.escape(slot["username"])}\n\n'
+                          "Подтвердите, что победитель не выполнил условие подписки. "
+                          "Будет случайно выбран новый участник из резерва. Если резерв пуст, место останется без победителя.",
+                          reply_markup=kb.as_markup())
+
+    @router.callback_query(F.data.regexp(r"^admin:nyreroll:\d{1,2}:\d{1,8}$"))
+    async def admin_ny_reroll(callback: CallbackQuery) -> None:
+        if not await has_full_admin_access(callback.from_user.id) or not callback.message or callback.message.chat.type != "private":
+            await safe_callback_answer(callback, "Нет доступа", show_alert=True)
+            return
+        place, revision = map(int, callback.data.split(":")[-2:])
+        try:
+            result = await db.reroll_new_year_place(place, revision, callback.from_user.id)
+        except ValueError as exc:
+            await safe_callback_answer(callback, str(exc), show_alert=True)
+            return
+        name = result["username"]
+        await safe_callback_answer(callback, f"Новый победитель: @{name}" if name else "Резерв пуст, место освобождено", show_alert=True)
+        await render_ny_results(callback, (place-1)//8)
+
     @router.callback_query(F.data.regexp(r"^admin:newyear:\d{1,8}$"))
     async def admin_new_year_applications(callback: CallbackQuery) -> None:
         if not await has_full_admin_access(callback.from_user.id) or not callback.message:
@@ -4963,6 +5038,7 @@ def build_router(
             nav.append(blue_inline_button("→", callback_data=f"admin:newyear:{page + 1}", premium_icon=False))
         if nav:
             kb.row(*nav)
+        kb.row(blue_inline_button("🏆 Итоги и рероллы", callback_data="admin:nyresults:0"))
         kb.row(blue_inline_button("🔄 Обновить", callback_data=f"admin:newyear:{page}"))
         kb.row(blue_inline_button("⬅️ Админка", callback_data="admin:home"))
         await safe_callback_answer(callback)
