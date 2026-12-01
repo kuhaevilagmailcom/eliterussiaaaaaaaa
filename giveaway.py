@@ -685,7 +685,7 @@ async def reconcile_new_year_draw(bot, db: Database, config) -> None:
         recipient,
         f"🎄 <b>Новогодний розыгрыш завершён!</b>\n\n"
         f"Выбрано победителей: <b>{count}/52</b>.\n"
-        "Проверьте подписки на три канала. При необходимости перевыберите конкретное место.",
+        "Проверьте подписку на канал АНОН МГН. При необходимости перевыберите конкретное место.",
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
             InlineKeyboardButton(text="🏆 Итоги и рероллы", callback_data="admin:nyresults:0")
         ]]),
