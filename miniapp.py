@@ -624,12 +624,10 @@ class MiniAppServer:
 
 
     async def public_giveaway_application(self, request: web.Request) -> web.Response:
-        # Only same-site, explicitly consented submissions are accepted.
+        # Only same-site submissions are accepted.
         origin = request.headers.get("Origin", "")
         if origin not in {"https://mgnvpn.ru", "https://www.mgnvpn.ru"}:
             raise _json_error(403, "Недопустимый источник запроса")
-        identity = self._client_identity(request)
-        self._rate_limit("giveaway:ip:" + identity, limit=3, window_seconds=300)
         self._rate_limit("giveaway:global", limit=60, window_seconds=60)
         if request.content_type != "application/json" or (request.content_length or 0) > 1024:
             raise _json_error(400, "Некорректная заявка")
@@ -637,8 +635,8 @@ class MiniAppServer:
             payload = await request.json()
         except (ValueError, TypeError):
             raise _json_error(400, "Некорректная заявка")
-        if not isinstance(payload, dict) or payload.get("consent") is not True:
-            raise _json_error(400, "Необходимо согласие на передачу данных")
+        if not isinstance(payload, dict):
+            raise _json_error(400, "Некорректная заявка")
         username = str(payload.get("username") or "").strip().lstrip("@")
         if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{3,30}[A-Za-z0-9]", username):
             raise _json_error(400, "Введите корректный Telegram-юзернейм")
@@ -652,20 +650,13 @@ class MiniAppServer:
             recipient = next(iter(admins))
         else:
             raise _json_error(503, "Регистрация временно недоступна")
-        try:
-            ip = str(ipaddress.ip_address(identity))
-        except ValueError:
-            ip = "Не определён"
-        # Restrict the notification to the designated administrator. No IP
-        # address or username is placed into public responses or application logs.
+        # Restrict delivery to the designated administrator; send only the username.
         self._rate_limit("giveaway:user:" + username.lower(), limit=1, window_seconds=300)
         try:
             await asyncio.wait_for(self.bot.send_message(
                 recipient,
                 "🎁 <b>Новая заявка на новогодний розыгрыш</b>\n\n"
-                f"Telegram: @{escape(username)} (введён вручную, не подтверждён)\n"
-                f"IP: <code>{escape(ip)}</code>\n"
-                "Согласие на передачу данных: получено",
+                f"Telegram: @{escape(username)}",
                 parse_mode="HTML",
             ), timeout=12)
         except Exception as exc:
