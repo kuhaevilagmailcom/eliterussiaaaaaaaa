@@ -186,3 +186,22 @@ dialog[open]{animation:sheet-in .36s cubic-bezier(.18,.84,.25,1.13) both}dialog:
 
 /* Revision 15: keep original top artwork, replace the old baked-in 52 with live 32. */
 .reference-heading.heading-32{container-type:inline-size;display:block;font-style:italic;font-weight:900;line-height:1}.heading-32 .heading-top{display:block;position:relative;overflow:hidden;aspect-ratio:679/79}.heading-32 .heading-top img{position:absolute;inset:0 auto auto 0;width:100%;height:auto;max-width:none}.heading-32 .heading-bottom{display:flex;align-items:center;gap:3.1%;height:auto;min-height:0;margin-top:1%;font-family:Montserrat,Arial,sans-serif;white-space:nowrap}.heading-32 .heading-number{color:#ff3297;font-weight:900;font-size:clamp(64px,8.35vw,138px);font-size:20.3cqw;line-height:.76;letter-spacing:-.075em;display:inline-block;transform:scaleX(1.09);transform-origin:left center;margin-right:2.5%}.heading-32 .heading-pill{display:inline-flex;align-items:center;justify-content:center;flex:none;background:linear-gradient(#fff,#eaeaea);color:#110f14;border-radius:999px;font-weight:900;font-size:clamp(28px,3.8vw,64px);font-size:9.55cqw;line-height:1.04;letter-spacing:-.045em;padding:1.6% 4.5% 1.8%;margin-left:1.5%}
+
+/* Revision 17: pure question mark and stronger animated RGB perimeter. */
+.prize.is-secret,.prize.is-secret.has-winner,.prize.is-secret.no-winner{
+ border:3px solid transparent;
+ background:radial-gradient(ellipse at 50% 40%,#282032 0%,#1b1721 62%,#151219 100%) padding-box,
+ conic-gradient(from var(--secret-angle),#ff006a 0deg,#ff4400 45deg,#ffe600 90deg,#38ff70 135deg,#00ddff 180deg,#3863ff 225deg,#bd24ff 270deg,#ff20cb 315deg,#ff006a 360deg) border-box;
+ box-shadow:0 0 9px #fc53da9c,0 0 23px #9f38ff69,0 0 40px #ff329733,inset 0 0 13px #b65bff24;
+ animation:secretRgb 2.4s linear infinite,secretHalo 3s ease-in-out infinite;
+}
+.prize.is-secret .mystery-art,.is-secret-dialog .mystery-art{filter:drop-shadow(0 0 8px #fff7) drop-shadow(0 0 14px #b969ff80);animation:mysteryFloat 3s ease-in-out infinite}
+.prize.is-secret .mystery-art{width:98px;height:93px}
+.prize.is-secret:before{background:radial-gradient(ellipse at 50% 50%,#b14bff28,transparent 70%)}
+@keyframes secretHalo{
+ 0%,100%{box-shadow:0 0 9px #fc53da9c,0 0 23px #9f38ff69,0 0 40px #ff329733,inset 0 0 13px #b65bff24}
+ 33%{box-shadow:0 0 10px #27dfffaa,0 0 25px #3863ff80,0 0 39px #00ddff30,inset 0 0 15px #3863ff24}
+ 66%{box-shadow:0 0 10px #ffe44c99,0 0 25px #ff329780,0 0 39px #ff9a3930,inset 0 0 15px #ff329724}
+}
+@media(max-width:700px){.prize.is-secret .mystery-art{width:76px;height:74px}.prize.is-secret,.prize.is-secret.has-winner,.prize.is-secret.no-winner{border-width:3px}}
+@media(prefers-reduced-motion:reduce){.prize.is-secret,.prize.is-secret.has-winner,.prize.is-secret.no-winner{animation:none}}
