@@ -183,3 +183,6 @@ dialog[open]{animation:sheet-in .36s cubic-bezier(.18,.84,.25,1.13) both}dialog:
  .join-hero:hover{transform:none}
  .join-hero:active{transform:scale(.97)}
 }
+
+/* Revision 15: keep original top artwork, replace the old baked-in 52 with live 32. */
+.reference-heading.heading-32{container-type:inline-size;display:block;font-style:italic;font-weight:900;line-height:1}.heading-32 .heading-top{display:block;position:relative;overflow:hidden;aspect-ratio:679/79}.heading-32 .heading-top img{position:absolute;inset:0 auto auto 0;width:100%;height:auto;max-width:none}.heading-32 .heading-bottom{display:flex;align-items:center;gap:3.1%;height:auto;min-height:0;margin-top:1%;font-family:Montserrat,Arial,sans-serif;white-space:nowrap}.heading-32 .heading-number{color:#ff3297;font-weight:900;font-size:clamp(64px,8.35vw,138px);font-size:20.3cqw;line-height:.76;letter-spacing:-.075em;display:inline-block;transform:scaleX(1.09);transform-origin:left center;margin-right:2.5%}.heading-32 .heading-pill{display:inline-flex;align-items:center;justify-content:center;flex:none;background:linear-gradient(#fff,#eaeaea);color:#110f14;border-radius:999px;font-weight:900;font-size:clamp(28px,3.8vw,64px);font-size:9.55cqw;line-height:1.04;letter-spacing:-.045em;padding:1.6% 4.5% 1.8%;margin-left:1.5%}

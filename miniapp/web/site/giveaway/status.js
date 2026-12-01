@@ -16,7 +16,7 @@ function renderWinners(data){
  const label=$('#results-label');if(label)label.hidden=false;
  const heading=$('#prize-heading');if(heading)heading.textContent='Итоги розыгрыша';
  for(const item of data.winners){
-  if(!Number.isInteger(item.place)||item.place<1||item.place>52)continue;
+  if(!Number.isInteger(item.place)||item.place<1||item.place>(window.GIVEAWAY?.prizes?.length||32))continue;
   const card=document.querySelector('.prize[data-place="'+item.place+'"]');if(!card)continue;
   const winner=typeof item.username==='string'&&/^[A-Za-z0-9_]{5,32}$/.test(item.username)?item.username:'';
   const revision=String(item.revision||0);

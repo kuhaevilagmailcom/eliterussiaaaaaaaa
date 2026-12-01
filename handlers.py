@@ -52,7 +52,7 @@ from catalog import (
     plan_savings_rub,
 )
 from config import Config
-from db import Database, from_iso, utcnow
+from db import Database, NEW_YEAR_PLACES, from_iso, utcnow
 from device_identity import merge_profiles_with_panel_ips
 from gift_qr import gift_link, gift_qr_png, parse_gift_token
 from emoji import EmojiBank
@@ -4944,7 +4944,7 @@ def build_router(
             page = max(0, min(requested, last))
             count = sum(bool(s["username"]) for s in slots)
             lines = ["🏆 <b>Итоги новогоднего розыгрыша</b>", "",
-                     f"Победителей: <b>{count}/52</b> · {page + 1}/{last + 1}",
+                     f"Победителей: <b>{count}/{NEW_YEAR_PLACES}</b> · {page + 1}/{last + 1}",
                      "Предварительные итоги. Подписки проверяются вручную.", ""]
             for slot in slots[page * size:(page + 1) * size]:
                 place, name = slot["place"], slot["username"]

@@ -26,7 +26,7 @@ from catalog import (
 
 GIVEAWAY_POST_RENDER_VERSION = 2
 NEW_YEAR_END = '2027-01-01T00:00:00+05:00'
-NEW_YEAR_PLACES = 52
+NEW_YEAR_PLACES = 32
 
 
 def utcnow() -> datetime:
@@ -317,7 +317,7 @@ class Database:
                     notified_at TEXT
                 );
                 CREATE TABLE IF NOT EXISTS new_year_slots (
-                    place INTEGER PRIMARY KEY CHECK(place BETWEEN 1 AND 52),
+                    place INTEGER PRIMARY KEY CHECK(place BETWEEN 1 AND 32),
                     username_key TEXT UNIQUE,
                     username TEXT,
                     revision INTEGER NOT NULL DEFAULT 0

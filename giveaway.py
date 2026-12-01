@@ -10,7 +10,7 @@ from typing import Any
 from aiogram.exceptions import TelegramBadRequest, TelegramForbiddenError
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
-from db import Database, GIVEAWAY_POST_RENDER_VERSION, from_iso, utcnow
+from db import Database, GIVEAWAY_POST_RENDER_VERSION, NEW_YEAR_PLACES, from_iso, utcnow
 from vpn import VpnProvider
 
 
@@ -684,7 +684,7 @@ async def reconcile_new_year_draw(bot, db: Database, config) -> None:
     await bot.send_message(
         recipient,
         f"🎄 <b>Новогодний розыгрыш завершён!</b>\n\n"
-        f"Выбрано победителей: <b>{count}/52</b>.\n"
+        f"Выбрано победителей: <b>{count}/{NEW_YEAR_PLACES}</b>.\n"
         "Проверьте подписку на канал АНОН МГН. При необходимости перевыберите конкретное место.",
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
             InlineKeyboardButton(text="🏆 Итоги и рероллы", callback_data="admin:nyresults:0")
