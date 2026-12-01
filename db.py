@@ -51,6 +51,47 @@ class Database:
     def __init__(self, path: str):
         self.path = path
 
+    async def record_new_year_application(self, username: str) -> tuple[bool, int]:
+        username = username.strip().lstrip("@")
+        key = username.lower()
+        now = to_iso(utcnow())
+        async with aiosqlite.connect(self.path, timeout=15.0) as db:
+            await db.execute("BEGIN IMMEDIATE")
+            cursor = await db.execute(
+                "INSERT OR IGNORE INTO new_year_applications "
+                "(username_key, username, created_at, updated_at) VALUES (?, ?, ?, ?)",
+                (key, username, now, now),
+            )
+            created = cursor.rowcount == 1
+            if not created:
+                await db.execute(
+                    "UPDATE new_year_applications SET submissions = submissions + 1, "
+                    "updated_at = ? WHERE username_key = ?", (now, key),
+                )
+            async with db.execute("SELECT COUNT(*) FROM new_year_applications") as cursor:
+                total = int((await cursor.fetchone())[0])
+            await db.commit()
+        return created, total
+
+    async def new_year_applications_page(self, page: int = 0, page_size: int = 20) -> tuple[list[dict[str, Any]], int, int]:
+        page_size = max(1, min(50, int(page_size)))
+        async with aiosqlite.connect(self.path, timeout=15.0) as db:
+            db.row_factory = aiosqlite.Row
+            await db.execute("BEGIN")
+            async with db.execute(
+                "SELECT COUNT(*), COALESCE(SUM(submissions), 0) FROM new_year_applications"
+            ) as cursor:
+                totals = await cursor.fetchone()
+            unique, submissions = int(totals[0]), int(totals[1])
+            page = min(max(0, int(page)), max(0, (unique - 1) // page_size))
+            async with db.execute(
+                "SELECT username, created_at, submissions FROM new_year_applications "
+                "ORDER BY created_at DESC, username_key ASC LIMIT ? OFFSET ?",
+                (page_size, page * page_size),
+            ) as cursor:
+                rows = [dict(row) for row in await cursor.fetchall()]
+        return rows, unique, submissions
+
     async def init(self) -> None:
         path = Path(self.path)
         if path.parent != Path("."):
@@ -177,6 +218,14 @@ class Database:
 
                 CREATE INDEX IF NOT EXISTS idx_traffic_daily_user_day
                 ON traffic_daily(telegram_id, day);
+
+                CREATE TABLE IF NOT EXISTS new_year_applications (
+                    username_key TEXT PRIMARY KEY,
+                    username TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    submissions INTEGER NOT NULL DEFAULT 1
+                );
 
                 CREATE TABLE IF NOT EXISTS giveaways (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,

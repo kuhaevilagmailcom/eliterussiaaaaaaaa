@@ -628,6 +628,8 @@ class MiniAppServer:
         origin = request.headers.get("Origin", "")
         if origin not in {"https://mgnvpn.ru", "https://www.mgnvpn.ru"}:
             raise _json_error(403, "Недопустимый источник запроса")
+        if utcnow() >= from_iso("2027-01-01T00:00:00+05:00"):
+            raise _json_error(409, "Приём заявок завершён")
         self._rate_limit("giveaway:global", limit=60, window_seconds=60)
         if request.content_type != "application/json" or (request.content_length or 0) > 1024:
             raise _json_error(400, "Некорректная заявка")
@@ -650,20 +652,21 @@ class MiniAppServer:
             recipient = next(iter(admins))
         else:
             raise _json_error(503, "Регистрация временно недоступна")
-        # Restrict delivery to the designated administrator; send only the username.
-        self._rate_limit("giveaway:user:" + username.lower(), limit=1, window_seconds=300)
-        try:
-            await asyncio.wait_for(self.bot.send_message(
-                recipient,
-                "🎁 <b>Новая заявка на новогодний розыгрыш</b>\n\n"
-                f"Telegram: @{escape(username)}",
-                parse_mode="HTML",
-            ), timeout=12)
-        except Exception as exc:
-            logger.warning("Giveaway notification failed: %s", type(exc).__name__)
-            self._rate_events.pop("giveaway:user:" + username.lower(), None)
-            raise _json_error(503, "Не удалось отправить заявку. Попробуйте позже")
-        return web.json_response({"ok": True})
+        # Persist registrations independently from Telegram delivery.
+        self._rate_limit("giveaway:user:" + username.lower(), limit=3, window_seconds=300)
+        created, total = await self.db.record_new_year_application(username)
+        if created:
+            try:
+                await asyncio.wait_for(self.bot.send_message(
+                    recipient,
+                    "🎁 <b>Новая заявка на новогодний розыгрыш</b>\n\n"
+                    f"Telegram: @{escape(username)}\n"
+                    f"Всего уникальных юзернеймов: <b>{total}</b>",
+                    parse_mode="HTML",
+                ), timeout=12)
+            except Exception as exc:
+                logger.warning("Giveaway notification failed: %s", type(exc).__name__)
+        return web.json_response({"ok": True, "already_registered": not created})
 
     async def agreement(self, request: web.Request) -> web.StreamResponse:
         raise web.HTTPFound(location="https://telegra.ph/PUBLICHNAYA-OFERTA-08-12-15")

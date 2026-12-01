@@ -3665,6 +3665,7 @@ def build_router(
                 admin_inline_button("🎟 Промокоды", callback_data="admin:bonuses"),
                 admin_inline_button("🎁 Розыгрыши", callback_data="admin:giveaways"),
             )
+            kb.row(admin_inline_button("🎄 НГ-заявки", callback_data="admin:newyear:0"))
             kb.row(
                 admin_inline_button("▦ Подарочные QR", callback_data="admin:giftqr"),
             )
@@ -4577,7 +4578,9 @@ def build_router(
         if not await has_full_admin_access(actor.id):
             return
         items = await db.list_giveaways(12)
+        _, ny_count, _ = await db.new_year_applications_page(page_size=1)
         kb = InlineKeyboardBuilder()
+        kb.row(admin_inline_button(f"🎄 НГ-заявки · {ny_count}", callback_data="admin:newyear:0"))
         kb.row(blue_inline_button("➕ Новый розыгрыш", callback_data="admin:giveaway:new"))
         lines = [
             "🎁 <b>Розыгрыши MGN VPN</b>",
@@ -4928,6 +4931,42 @@ def build_router(
         await safe_callback_answer(callback)
         if callback.message:
             await show_admin_business(callback.message, callback.from_user)
+
+    @router.callback_query(F.data.regexp(r"^admin:newyear:\d{1,8}$"))
+    async def admin_new_year_applications(callback: CallbackQuery) -> None:
+        if not await has_full_admin_access(callback.from_user.id) or not callback.message:
+            await safe_callback_answer(callback, "Нет доступа", show_alert=True)
+            return
+        requested = int(callback.data.rsplit(":", 1)[-1])
+        page_size = 20
+        rows, unique, submissions = await db.new_year_applications_page(requested, page_size)
+        max_page = max(0, (unique - 1) // page_size)
+        page = min(requested, max_page)
+        lines = [
+            "🎄 <b>Новогодний розыгрыш · заявки</b>", "",
+            f"👥 Уникальных юзернеймов: <b>{unique}</b>",
+            f"📨 Всего отправок: <b>{submissions}</b>",
+            f"🔁 Повторных: <b>{submissions - unique}</b>",
+            f"Страница: <b>{page + 1}/{max_page + 1}</b>", "",
+        ]
+        for number, row in enumerate(rows, start=page * page_size + 1):
+            user = html.escape(str(row["username"]))
+            lines.append(f'{number}. <a href="https://t.me/{user}">@{user}</a> · {format_joined(row["created_at"])} · ×{row["submissions"]}')
+        if not rows:
+            lines.append("Заявок пока нет.")
+        lines.extend(["", "Юзернеймы введены вручную; личности не подтверждены."])
+        kb = InlineKeyboardBuilder()
+        nav = []
+        if page > 0:
+            nav.append(blue_inline_button("←", callback_data=f"admin:newyear:{page - 1}", premium_icon=False))
+        if page < max_page:
+            nav.append(blue_inline_button("→", callback_data=f"admin:newyear:{page + 1}", premium_icon=False))
+        if nav:
+            kb.row(*nav)
+        kb.row(blue_inline_button("🔄 Обновить", callback_data=f"admin:newyear:{page}"))
+        kb.row(blue_inline_button("⬅️ Админка", callback_data="admin:home"))
+        await safe_callback_answer(callback)
+        await send_screen(callback.message, callback.from_user, "\n".join(lines), reply_markup=kb.as_markup())
 
     @router.callback_query(F.data == "admin:giveaways")
     async def admin_giveaways_callback(callback: CallbackQuery) -> None:
