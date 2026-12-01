@@ -125,3 +125,61 @@ dialog[open]{animation:sheet-in .36s cubic-bezier(.18,.84,.25,1.13) both}dialog:
 
 /* Revision 12: plain organizer signature and clean countdown heading. */
 .header .organizer-name{font-size:clamp(18px,1.8vw,28px);font-weight:800;font-style:italic;letter-spacing:-.035em;color:#fff;line-height:1.15;display:block}.hero-copy .reference-heading{margin-bottom:20px}.countdown-head{justify-content:flex-start}.participants #participant-label{white-space:nowrap}@media(max-width:700px){.header{align-items:flex-start;justify-content:center;min-height:56px}.header .organizer-name{font-size:20px}.hero-copy .reference-heading{margin-bottom:16px}}
+
+/* Revision 14: compact phone-first giveaway. Desktop remains unchanged. */
+@media(max-width:700px){
+  body{min-width:0;background:#151219;overflow-x:hidden;-webkit-text-size-adjust:100%}
+  .shell{width:auto;margin-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+  .header{height:42px;min-height:42px;padding:12px 0 0;justify-content:flex-start;align-items:flex-start}
+  .header .organizer-name{font-size:clamp(15px,4.2vw,19px);font-weight:800;line-height:1.15}
+  .scene{height:240px;background:
+    linear-gradient(to bottom,transparent 0%,transparent 34%,#151219b8 65%,#151219 100%),
+    url('assets/background.webp') right -4px top -1px / clamp(375px,108vw,530px) auto no-repeat;
+    background-color:#151219;opacity:1;pointer-events:none}
+  .hero{padding:27px 0 0;min-height:0;display:block}
+  .hero-copy{width:100%;max-width:none}
+  .tag{font-size:12px;line-height:1;gap:6px;border-width:1.5px;border-radius:20px;padding:5px 9px;background:#17121ab0}
+  .tag svg{width:15px;height:15px}
+  .hero-copy .reference-heading{width:min(100%,520px);margin:8px 0 12px}
+  .reference-heading img{width:100%;height:auto;display:block}
+  .actions{display:flex;flex-direction:column;align-items:stretch;gap:10px;width:100%;max-width:none}
+  .countdown{max-width:none;width:100%;flex:none;padding:9px 10px 10px;border-radius:16px;background:#211e28c9;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .countdown-head{font-size:11px;line-height:1.2;font-weight:700;margin-bottom:7px}
+  .countdown-digits{gap:6px}
+  .countdown-digits>div{padding:6px 2px 5px;gap:2px;border-radius:9px}
+  .countdown-digits b{font-size:clamp(22px,6.6vw,29px);line-height:1}
+  .countdown-digits small{font-size:9px;line-height:1.15}
+  .join-group{width:100%;display:flex;flex-direction:column;gap:6px}
+  .join-group .join-hero{order:1;width:100%;min-width:0;min-height:48px;height:auto;padding:7px 9px 7px 15px;border-radius:14px;font-size:16px;gap:10px;box-shadow:inset 0 1px 0 #ffffff45,0 5px 20px #ff32972b}
+  .join-hero .join-text{flex:1;text-align:center}
+  .join-hero .join-arrow{width:31px;height:31px;border-radius:10px;font-size:20px}
+  .participants{order:2;min-height:22px;gap:5px;font-size:12px;line-height:1}
+  .participants strong{font-size:16px}.participants .live-dot{height:6px;width:6px}
+  #prizes{padding-bottom:22px}
+  .section-head{margin:12px 0 10px;gap:5px}
+  .section-head h2{font-size:25px;line-height:1.15}
+  .track{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .prize{min-height:137px;padding:18px 8px 9px;border-radius:15px;justify-content:center}
+  .prize img,.prize svg{width:72px;height:70px;margin-bottom:6px}
+  .prize strong{font-size:13px;line-height:1.2}.prize small{font-size:10px;margin-top:3px;line-height:1.2}
+  .prize-number{font-size:10px;top:8px;left:9px}
+  .prize.is-secret strong{font-size:13px}.prize.is-secret small{font-size:10px}
+  .prize.has-winner,.prize.no-winner{padding-inline:8px}
+  .winner-ribbon{height:28px;font-size:12px}
+  .how{padding-top:0;gap:12px}.how h2{font-size:23px}
+  .steps{padding:12px;gap:10px;border-radius:16px}
+  dialog{max-height:calc(100dvh - 24px);width:min(430px,calc(100% - 24px));padding:20px;border-radius:22px}
+  #join-form .primary,#prize-dialog .primary{min-height:46px}
+}
+@media(max-width:360px){
+ .shell{margin-inline:12px}.header{height:38px;min-height:38px}
+ .hero{padding-top:24px}.hero-copy .reference-heading{margin-bottom:10px}
+ .countdown-digits b{font-size:22px}.prize{min-height:132px}
+ .prize.is-secret strong{font-size:12px}.prize img,.prize svg{width:66px;height:65px}
+}
+@media(max-width:700px) and (hover:none){
+ .prize:hover{transform:none}
+ .prize:active{transform:scale(.97)}
+ .join-hero:hover{transform:none}
+ .join-hero:active{transform:scale(.97)}
+}
