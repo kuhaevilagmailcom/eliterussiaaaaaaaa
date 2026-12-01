@@ -2,6 +2,9 @@
 const $=s=>document.querySelector(s),join=$('#join'),counter=$('#participant-count');
 let deadline=Date.UTC(2026,11,31,19,0,0), offset=0, busy=false;
 const fmt=new Intl.NumberFormat('ru-RU');
+const plural=new Intl.PluralRules('ru-RU');
+const participantLabel=$('#participant-label');
+const participantForms={one:'участник',few:'участника',many:'участников',other:'участников'};
 function tick(){
  const remaining=Math.max(0,Math.ceil((deadline-(Date.now()+offset))/1000));
  const vals=[Math.floor(remaining/86400),Math.floor(remaining/3600)%24,Math.floor(remaining/60)%60,remaining%60];
@@ -35,7 +38,7 @@ async function refresh(){
   const data=await res.json(),now=Date.parse(data.server_time),end=Date.parse(data.end_at);
   if(Number.isFinite(now))offset=now-(sent+Date.now())/2;
   if(Number.isFinite(end))deadline=end;
-  if(Number.isInteger(data.participants)&&data.participants>=0){const value=fmt.format(data.participants);if(counter.textContent!==value){counter.textContent=value;counter.classList.remove('count-pop');void counter.offsetWidth;counter.classList.add('count-pop')}}
+  if(Number.isInteger(data.participants)&&data.participants>=0){const value=fmt.format(data.participants);if(participantLabel)participantLabel.textContent=participantForms[plural.select(data.participants)];if(counter.textContent!==value){counter.textContent=value;counter.classList.remove('count-pop');void counter.offsetWidth;counter.classList.add('count-pop')}}
   renderWinners(data);
   tick();
  }catch{}finally{busy=false}

@@ -122,3 +122,6 @@ dialog[open]{animation:sheet-in .36s cubic-bezier(.18,.84,.25,1.13) both}dialog:
 @keyframes mysteryFloat{0%,100%{translate:0 0}50%{translate:0 -4px}}
 @media(max-width:700px){.prize.is-secret strong{font-size:clamp(12px,3.8vw,15px)}.prize.is-secret small{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.prize.is-secret,.prize.is-secret .mystery-art,.is-secret-dialog .mystery-art{animation:none}}
+
+/* Revision 12: plain organizer signature and clean countdown heading. */
+.header .organizer-name{font-size:clamp(18px,1.8vw,28px);font-weight:800;font-style:italic;letter-spacing:-.035em;color:#fff;line-height:1.15;display:block}.hero-copy .reference-heading{margin-bottom:20px}.countdown-head{justify-content:flex-start}.participants #participant-label{white-space:nowrap}@media(max-width:700px){.header{align-items:flex-start;justify-content:center;min-height:56px}.header .organizer-name{font-size:20px}.hero-copy .reference-heading{margin-bottom:16px}}
