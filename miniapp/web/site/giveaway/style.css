@@ -205,3 +205,29 @@ dialog[open]{animation:sheet-in .36s cubic-bezier(.18,.84,.25,1.13) both}dialog:
 }
 @media(max-width:700px){.prize.is-secret .mystery-art{width:76px;height:74px}.prize.is-secret,.prize.is-secret.has-winner,.prize.is-secret.no-winner{border-width:3px}}
 @media(prefers-reduced-motion:reduce){.prize.is-secret,.prize.is-secret.has-winner,.prize.is-secret.no-winner{animation:none}}
+
+/* Revision 19: continuous perimeter RGB rotation, including mobile Safari.
+   A rotating oversized gradient is clipped by the card; an opaque inset
+   panel covers its center, leaving only the rounded 4px perimeter visible. */
+.prize.is-secret,.prize.is-secret.has-winner,.prize.is-secret.no-winner{
+  --rgb-width:4px;
+  position:relative;isolation:isolate;overflow:hidden;border:0;
+  background:#1b1721;
+  box-shadow:0 0 12px #fa36cd75,0 0 26px #a855ff45;
+  animation:none;
+}
+.prize.is-secret::before,.prize.is-secret:hover::before,.prize.is-secret.is-selected::before,.prize.is-secret:focus-visible::before{
+  content:"";position:absolute;inset:-110%;z-index:-2;opacity:1;
+  background:conic-gradient(from 0deg,#ff006e 0deg,#ff4b00 45deg,#ffe600 90deg,#2aff75 135deg,#00e5ff 180deg,#315bff 225deg,#ae25ff 270deg,#ff25c7 315deg,#ff006e 360deg);
+  transform-origin:center;transform:rotate(0deg);
+  animation:secretBorderOrbit 3s linear infinite;transition:none;pointer-events:none;
+}
+.prize.is-secret::after,.prize.is-secret:hover::after{
+  content:"";position:absolute;inset:var(--rgb-width);z-index:-1;opacity:1;
+  border-radius:calc(22px - var(--rgb-width));background:#1b1721;
+  transform:none;transition:none;animation:none;pointer-events:none;
+}
+.prize.is-secret .mystery-art{filter:drop-shadow(0 0 8px #fff6);animation:none}
+@keyframes secretBorderOrbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media(max-width:700px){.prize.is-secret,.prize.is-secret.has-winner,.prize.is-secret.no-winner{border:0;--rgb-width:3px}.prize.is-secret::after,.prize.is-secret:hover::after{border-radius:calc(15px - var(--rgb-width))}}
+@media(prefers-reduced-motion:reduce){.prize.is-secret::before,.prize.is-secret:hover::before{animation:none}}
