@@ -18,12 +18,13 @@ function renderWinners(data){
   const winner=typeof item.username==='string'&&/^[A-Za-z0-9_]{5,32}$/.test(item.username)?item.username:'';
   const revision=String(item.revision||0);
   if(card.dataset.drawn==='1'&&card.dataset.winner===winner&&card.dataset.revision===revision)continue;
-  const updated=card.dataset.drawn==='1';card.dataset.drawn='1';card.dataset.winner=winner;card.dataset.revision=revision;
+  card.dataset.drawn='1';card.dataset.winner=winner;card.dataset.revision=revision;
   card.classList.toggle('has-winner',Boolean(winner));card.classList.toggle('no-winner',!winner);
   let ribbon=card.querySelector('.winner-ribbon');if(!ribbon){ribbon=document.createElement('span');ribbon.className='winner-ribbon';card.append(ribbon)}
-  ribbon.textContent=winner?'@'+winner:'Нет победителя';ribbon.title=ribbon.textContent;
-  card.setAttribute('aria-label','Приз '+item.place+' · '+ribbon.textContent);
-  if(updated){ribbon.classList.remove('winner-changed');void ribbon.offsetWidth;ribbon.classList.add('winner-changed')}
+  const name=winner?'@'+winner:'Нет победителя';
+  const text=document.createElement('span');text.className='winner-ribbon-text';text.textContent=name;ribbon.replaceChildren(text);ribbon.title=name;ribbon.classList.toggle('is-long',name.length>18);
+  card.setAttribute('aria-label','Приз '+item.place+' · '+name);
+  ribbon.classList.remove('winner-changed');void ribbon.offsetWidth;ribbon.classList.add('winner-changed');
  }
 }
 async function refresh(){
