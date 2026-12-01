@@ -1,10 +1,1 @@
-// Известные призы; остальные позиции заполняются после получения списка.
-const announcedPrizes = [
-  {title:'50 звёзд Telegram',icon:'star'},
-  {title:'NFT-подарок',subtitle:'Коллекционный подарок',icon:'gift'},
-  {title:'Мигка',icon:'card'}
-];
-window.GIVEAWAY={
-  endAt:'2027-01-01T00:00:00+05:00',joinUrl:null,channels:[],rules:null,
-  prizes:Array.from({length:52},(_,i)=>announcedPrizes[i]||{title:'Приз №'+(i+1),subtitle:'Скоро объявим',icon:'more',pending:true})
-};
+window.GIVEAWAY={endAt:'2027-01-01T00:00:00+05:00',joinUrl:null,channels:[{"title":"АНОН МГН","url":"https://t.me/anonmgn"},{"title":"MGN VPN","url":"https://t.me/mgnvpnn"},{"title":"Elite Russia","url":"https://t.me/eliterussian"}],rules:"Для участия в розыгрыше необходимо быть подписанным на все три Telegram-канала.",prizes:Array.from({length:52},(_,i)=>({title:'Мишка',subtitle:'Приз №'+(i+1),image:'/static/site/giveaway/assets/bear.webp',icon:'gift',pending:false}))};
