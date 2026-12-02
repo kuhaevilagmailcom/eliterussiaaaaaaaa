@@ -11,7 +11,7 @@ function applyReceipt(){
  if(!window.GIVEAWAY_CLOSED){const label=join.querySelector('.join-text');if(label)label.textContent='Ты участвуешь';join.classList.add('is-registered')}
  if(!$('#winner-name').value)$('#winner-name').value=receipt;
 }
-function resetReceipt(){receipt='';try{localStorage.removeItem(key)}catch{}input.readOnly=false;input.value='';submit.disabled=false;submit.textContent='Отправить заявку →';change.hidden=true;formStatus.textContent='';formStatus.classList.remove('success');const label=join.querySelector('.join-text');if(label)label.textContent='Участвовать';join.classList.remove('is-registered');input.focus();renderChance()}
+function resetReceipt(){receipt='';try{localStorage.removeItem(key)}catch{}input.readOnly=false;input.value='';submit.disabled=false;submit.textContent='Отправить заявку';change.hidden=true;formStatus.textContent='';formStatus.classList.remove('success');const label=join.querySelector('.join-text');if(label)label.textContent='Участвовать';join.classList.remove('is-registered');input.focus();renderChance()}
 change.addEventListener('click',resetReceipt);
 function confetti(){
  if(reduced)return;
