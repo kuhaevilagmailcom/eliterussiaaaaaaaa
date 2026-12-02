@@ -342,3 +342,16 @@ dialog::backdrop{backdrop-filter:blur(4px)}
  .prize-filters button{font-size:12px;padding:7px 9px}
  .giveaway-snow{opacity:.13}
 }
+
+/* Revision 24: clean matched action buttons, no arrow or decorative icon. */
+.join-group{width:clamp(196px,19vw,252px);gap:8px;align-items:stretch}
+.join-group .join-hero{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:48px;padding:12px 14px;border:1px solid transparent;border-radius:10px;background:#ff3297;color:#170b13;font-size:16px;font-weight:700;line-height:1.2;box-shadow:none}
+.join-hero .join-text{flex:1;text-align:center;margin:0}
+.join-group .join-hero:hover:not(:disabled){background:#ff55a7}
+.join-group .join-hero.is-registered{background:#e8e2e8;color:#211b24}
+.join-group .join-hero.is-registered:hover:not(:disabled){background:#f5f0f5}
+#share-giveaway{width:100%;min-height:40px;padding:9px 14px;border:1px solid #ffffff24;background:#211e26;border-radius:10px;color:#e4dfe7;font-size:13px;font-weight:600;line-height:1.2;box-shadow:none}
+#share-giveaway:hover{background:#302a34;border-color:#ffffff40;color:#fff}
+#share-giveaway:active{transform:scale(.98)}
+.chance-line{min-height:20px}
+@media(max-width:700px){.join-group{width:100%;gap:7px}.join-group .join-hero{min-height:48px;border-radius:10px;font-size:16px}.join-group .participants{order:2}.join-group #share-giveaway{order:3;min-height:40px}.chance-line{min-height:18px}}
