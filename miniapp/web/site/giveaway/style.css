@@ -355,3 +355,40 @@ dialog::backdrop{backdrop-filter:blur(4px)}
 #share-giveaway:active{transform:scale(.98)}
 .chance-line{min-height:20px}
 @media(max-width:700px){.join-group{width:100%;gap:7px}.join-group .join-hero{min-height:48px;border-radius:10px;font-size:16px}.join-group .participants{order:2}.join-group #share-giveaway{order:3;min-height:40px}.chance-line{min-height:18px}}
+
+/* Revision 25: original heavy prize lettering, compact mobile first screen. */
+.heading-32 .heading-pill.original-pill{position:relative;display:block;flex:0 0 48.9%;width:48.9%;aspect-ratio:332/84;overflow:hidden;padding:0;margin:0;background:none;border-radius:0;text-shadow:none}
+.heading-32 .heading-pill.original-pill img{position:absolute;display:block;width:204.518%;max-width:none;height:auto;left:-79.819%;top:-103.571%;margin:0;pointer-events:none}
+@media(max-width:700px){
+ .header{height:36px;min-height:36px;padding:9px 0 0}
+ .header .organizer-name{font-size:15px;line-height:1.15}
+ .scene{height:195px;background:linear-gradient(to bottom,transparent 0%,transparent 35%,#15121990 65%,#151219 100%),url('assets/background.webp') right top / clamp(340px,100vw,480px) auto no-repeat;background-color:#151219}
+ .hero{padding:14px 0 4px;min-height:0}
+ .tag{font-size:11px;line-height:1.05;padding:4px 8px;gap:5px}
+ .tag svg{width:14px;height:14px}
+ .hero-copy .reference-heading{margin:8px 0 10px;text-shadow:none}
+ .heading-32 .heading-bottom{gap:4.5%;margin-top:1%;align-items:center}
+ .heading-32 .heading-number{font-size:clamp(50px,16vw,83px);font-size:17.5cqw;font-weight:900;letter-spacing:-.025em;line-height:.9;transform:scaleX(1.1);transform-origin:left center;padding-right:2.5%;-webkit-text-stroke:.025em currentColor}
+ .heading-32 .heading-pill.original-pill{flex-basis:47%;width:47%}
+ .actions{gap:8px}
+ .countdown{padding:9px;border-radius:12px}
+ .countdown-head{margin-bottom:6px;font-size:10px}
+ .countdown-digits{gap:5px}
+ .countdown-digits>div{padding:6px 2px 5px}
+ .countdown-digits b{font-size:clamp(21px,6.1vw,27px)}
+ .countdown-digits small{font-size:9px}
+ .chance{margin:7px 0 0;padding:7px 0 0}
+ .chance-line{min-height:17px;font-size:11px}
+ .chance-line strong{font-size:13px}
+ .join-group{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:5px 8px;width:100%}
+ .join-group .participants{grid-column:1/-1;grid-row:1;order:0;justify-content:flex-start;min-height:20px;padding:0 2px;font-size:11px}
+ .participants strong{font-size:14px}
+ .join-group .join-hero{grid-column:1;grid-row:2;order:0;min-height:44px;padding:8px 9px;border-radius:10px;font-size:14px}
+ .join-group #share-giveaway{grid-column:2;grid-row:2;order:0;min-height:38px;padding:7px 9px;background:transparent;border:1px solid #ffffff25;border-radius:9px;font-size:12px}
+ .join-group .share-status{grid-column:1/-1;grid-row:3;order:0;text-align:right}
+ #prizes .section-head{margin:9px 0 8px}
+ #prizes .section-head h2{font-size:23px}
+ .prize-filters{margin-bottom:8px;gap:4px}
+ .prize-filters button{min-height:32px;padding:6px 8px;font-size:11px}
+}
+@media(max-width:360px){.hero{padding-top:12px}.header{height:34px;min-height:34px}.join-group .join-hero{font-size:13px}.join-group #share-giveaway{font-size:11px}}
