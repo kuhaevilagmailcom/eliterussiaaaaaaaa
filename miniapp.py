@@ -633,20 +633,65 @@ class MiniAppServer:
         await self.db.ensure_new_year_draw()
         _, unique, _ = await self.db.new_year_applications_page(page_size=1)
         draw, slots = await self.db.new_year_results()
+        settings, prizes = await self.db.new_year_catalog()
         return web.json_response({
             "participants": unique,
             "drawn": bool(draw),
             "winners": [{"place": s["place"], "username": s["username"], "revision": s["revision"]} for s in slots] if draw else [],
             "server_time": utcnow().isoformat(),
-            "end_at": NEW_YEAR_END,
+            "end_at": settings["end_at"],
+            "prizes": prizes,
         })
+
+    async def public_giveaway_challenge(self, request: web.Request) -> web.Response:
+        if request.headers.get("Sec-Fetch-Site") not in (None, "same-origin", "none"):
+            raise _json_error(403, "Недопустимый источник запроса")
+        self._rate_limit("giveaway:challenge", limit=120, window_seconds=60)
+        browser = request.cookies.get("ny_browser", "")
+        if not re.fullmatch(r"[A-Za-z0-9_-]{32,64}", browser):
+            browser = secrets.token_urlsafe(32)
+        try:
+            token = await self.db.new_year_issue_challenge(browser)
+        except ValueError as exc:
+            raise _json_error(409, str(exc))
+        response = web.json_response({"token": token})
+        response.set_cookie("ny_browser", browser, max_age=86400*7, secure=True,
+                            httponly=True, samesite="Strict", path="/api/public/giveaway/")
+        return response
+
+    async def public_giveaway_image(self, request: web.Request) -> web.Response:
+        raw = request.match_info.get("place", "")
+        if not re.fullmatch(r"\d{1,2}", raw):
+            raise web.HTTPNotFound()
+        image = await self.db.new_year_prize_image(int(raw))
+        if not image:
+            raise web.HTTPNotFound()
+        return web.Response(body=image, content_type="image/webp")
+
+    async def giveaway_preview(self, request: web.Request) -> web.Response:
+        from PIL import Image, ImageOps
+        from io import BytesIO
+        assets = self.web_dir / "site" / "giveaway" / "assets"
+        def make():
+            with Image.open(assets / "background.webp") as source:
+                image = ImageOps.fit(source.convert("RGB"), (1200, 630), centering=(0.5, 0.3)).convert("RGBA")
+            with Image.open(assets / "heading.webp") as source:
+                title = source.convert("RGBA").crop((0,0,679,78))
+                title.thumbnail((680,100), Image.Resampling.LANCZOS)
+                image.alpha_composite(title, (38, 190))
+            out = BytesIO()
+            image.convert("RGB").save(out, "JPEG", quality=88, optimize=True)
+            return out.getvalue()
+        return web.Response(body=await asyncio.to_thread(make), content_type="image/jpeg",
+                            headers={"Cache-Control": "public, max-age=3600"})
 
     async def public_giveaway_application(self, request: web.Request) -> web.Response:
         # Only same-site submissions are accepted.
         origin = request.headers.get("Origin", "")
         if origin not in {"https://mgnvpn.ru", "https://www.mgnvpn.ru"}:
             raise _json_error(403, "Недопустимый источник запроса")
-        if utcnow() >= from_iso(NEW_YEAR_END):
+        settings = await self.db.new_year_settings()
+        if utcnow() >= from_iso(settings["end_at"]):
             raise _json_error(409, "Приём заявок завершён")
         self._rate_limit("giveaway:global", limit=60, window_seconds=60)
         if request.content_type != "application/json" or (request.content_length or 0) > 1024:
@@ -657,6 +702,10 @@ class MiniAppServer:
             raise _json_error(400, "Некорректная заявка")
         if not isinstance(payload, dict):
             raise _json_error(400, "Некорректная заявка")
+        browser = request.cookies.get("ny_browser", "")
+        token = str(payload.get("challenge") or "")
+        if payload.get("website") or not re.fullmatch(r"[A-Za-z0-9_-]{32,64}", browser) or not re.fullmatch(r"[A-Za-z0-9_-]{32,64}", token):
+            raise _json_error(400, "Не пройдена проверка формы. Попробуйте ещё раз.")
         username = str(payload.get("username") or "").strip().lstrip("@")
         if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{3,30}[A-Za-z0-9]", username):
             raise _json_error(400, "Введите корректный Telegram-юзернейм")
@@ -673,9 +722,9 @@ class MiniAppServer:
         # Persist registrations independently from Telegram delivery.
         self._rate_limit("giveaway:user:" + username.lower(), limit=3, window_seconds=300)
         try:
-            created, total = await self.db.record_new_year_application(username)
-        except ValueError:
-            raise _json_error(409, "Приём заявок завершён")
+            created, total = await self.db.new_year_register_verified(username, token, browser)
+        except ValueError as exc:
+            raise _json_error(409, str(exc))
         if created:
             try:
                 await asyncio.wait_for(self.bot.send_message(
@@ -2366,6 +2415,9 @@ class MiniAppServer:
         app.router.add_get("/api/miniapp/ready", self.readiness)
         app.router.add_get("/api/public/catalog", self.public_catalog)
         app.router.add_get("/api/public/giveaway/status", self.public_giveaway_status)
+        app.router.add_get("/api/public/giveaway/challenge", self.public_giveaway_challenge)
+        app.router.add_get("/api/public/giveaway/image/{place}", self.public_giveaway_image)
+        app.router.add_get("/giveaway-preview.jpg", self.giveaway_preview)
         app.router.add_post("/api/public/giveaway/application", self.public_giveaway_application)
         app.router.add_post("/webhooks/rollypay", self.rollypay_webhook)
         app.router.add_get("/payments/post-removal/success", self.post_removal_result)

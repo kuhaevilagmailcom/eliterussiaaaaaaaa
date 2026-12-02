@@ -671,8 +671,6 @@ async def finish_giveaway(
 async def reconcile_new_year_draw(bot, db: Database, config) -> None:
     await db.ensure_new_year_draw()
     draw, slots = await db.new_year_results()
-    if not draw or draw.get("notified_at"):
-        return
     admins = {int(value) for value in config.admin_ids if int(value) > 0}
     raw = os.environ.get("GIVEAWAY_NOTIFY_CHAT_ID", "").strip()
     recipient = int(raw) if raw.isdigit() and int(raw) in admins else None
@@ -680,11 +678,17 @@ async def reconcile_new_year_draw(bot, db: Database, config) -> None:
         recipient = next(iter(admins))
     if recipient is None:
         return
+    total, milestones = await db.new_year_pending_milestones()
+    for threshold in milestones:
+        await bot.send_message(recipient, f"🎉 Розыгрыш: достигнуто {threshold} участников! Сейчас {total} заявок.")
+        await db.new_year_mark_milestone(threshold)
+    if not draw or draw.get("notified_at"):
+        return
     count = sum(bool(slot.get("username")) for slot in slots)
     await bot.send_message(
         recipient,
         f"🎄 <b>Новогодний розыгрыш завершён!</b>\n\n"
-        f"Выбрано победителей: <b>{count}/{NEW_YEAR_PLACES}</b>.\n"
+        f"Выбрано победителей: <b>{count}/{len(slots)}</b>.\n"
         "Проверьте подписку на канал АНОН МГН. При необходимости перевыберите конкретное место.",
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
             InlineKeyboardButton(text="🏆 Итоги и рероллы", callback_data="admin:nyresults:0")

@@ -392,3 +392,12 @@ dialog::backdrop{backdrop-filter:blur(4px)}
  .prize-filters button{min-height:32px;padding:6px 8px;font-size:11px}
 }
 @media(max-width:360px){.hero{padding-top:12px}.header{height:34px;min-height:34px}.join-group .join-hero{font-size:13px}.join-group #share-giveaway{font-size:11px}}
+
+/* Revision 27: editable prize count, finished state and invisible spam trap. */
+.signup-trap{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.finished-copy{padding:10px 4px;display:grid;gap:7px;min-height:84px;align-content:center}
+.finished-copy strong{font-size:clamp(20px,2vw,28px);font-weight:800;line-height:1.15}
+.finished-copy small{color:#c6bdc9;font-size:12px;line-height:1.4}
+.heading-32 .heading-pill:not(.original-pill){flex-shrink:0;max-width:62%;font-size:8.6cqw;padding:1.7% 3.4% 2%;white-space:nowrap}
+.prize strong{overflow-wrap:anywhere;max-width:100%}
+@media(max-width:700px){.finished-copy{min-height:65px;padding:8px 3px}.finished-copy strong{font-size:21px}.finished-copy small{font-size:11px}}

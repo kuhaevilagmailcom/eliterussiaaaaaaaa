@@ -24,9 +24,9 @@ from catalog import (
 )
 
 
+from new_year import NewYearAdminMixin, NEW_YEAR_END, NEW_YEAR_PLACES, settings as ny_settings
+
 GIVEAWAY_POST_RENDER_VERSION = 2
-NEW_YEAR_END = '2027-01-01T00:00:00+05:00'
-NEW_YEAR_PLACES = 32
 
 
 def utcnow() -> datetime:
@@ -49,33 +49,9 @@ def from_iso(value: str | None) -> datetime | None:
     return parsed.astimezone(timezone.utc)
 
 
-class Database:
+class Database(NewYearAdminMixin):
     def __init__(self, path: str):
         self.path = path
-
-    async def record_new_year_application(self, username: str) -> tuple[bool, int]:
-        username = username.strip().lstrip("@")
-        key = username.lower()
-        async with aiosqlite.connect(self.path, timeout=15.0) as db:
-            await db.execute("BEGIN IMMEDIATE")
-            if utcnow() >= from_iso(NEW_YEAR_END):
-                raise ValueError("Приём заявок завершён")
-            now = to_iso(utcnow())
-            cursor = await db.execute(
-                "INSERT OR IGNORE INTO new_year_applications "
-                "(username_key, username, created_at, updated_at) VALUES (?, ?, ?, ?)",
-                (key, username, now, now),
-            )
-            created = cursor.rowcount == 1
-            if not created:
-                await db.execute(
-                    "UPDATE new_year_applications SET submissions = submissions + 1, "
-                    "updated_at = ? WHERE username_key = ?", (now, key),
-                )
-            async with db.execute("SELECT COUNT(*) FROM new_year_applications") as cursor:
-                total = int((await cursor.fetchone())[0])
-            await db.commit()
-        return created, total
 
     async def new_year_applications_page(self, page: int = 0, page_size: int = 20) -> tuple[list[dict[str, Any]], int, int]:
         page_size = max(1, min(50, int(page_size)))
@@ -112,22 +88,26 @@ class Database:
 
     async def ensure_new_year_draw(self) -> bool:
         """Atomic and idempotent draw, independent of browser traffic."""
-        if utcnow() < from_iso(NEW_YEAR_END):
+        initial = await self.new_year_settings()
+        if utcnow() < from_iso(initial['end_at']):
             return False
         async with aiosqlite.connect(self.path, timeout=15.0) as conn:
             await conn.execute("BEGIN IMMEDIATE")
+            cfg = await ny_settings(conn)
+            if utcnow() < from_iso(cfg['end_at']):
+                return False
             async with conn.execute("SELECT id FROM new_year_draw WHERE id=1") as cur:
                 if await cur.fetchone():
                     return False
             async with conn.execute(
                 "SELECT username_key, username FROM new_year_applications WHERE created_at < ?",
-                (to_iso(from_iso(NEW_YEAR_END)),),
+                (to_iso(from_iso(cfg['end_at'])),),
             ) as cur:
                 candidates = await cur.fetchall()
-            selected = secrets.SystemRandom().sample(candidates, min(NEW_YEAR_PLACES, len(candidates)))
+            selected = secrets.SystemRandom().sample(candidates, min(cfg['prize_count'], len(candidates)))
             now = to_iso(utcnow())
             await conn.execute("INSERT INTO new_year_draw(id, drawn_at) VALUES (1, ?)", (now,))
-            for place in range(1, NEW_YEAR_PLACES + 1):
+            for place in range(1, cfg['prize_count'] + 1):
                 key, name = selected[place - 1] if place <= len(selected) else (None, None)
                 await conn.execute(
                     "INSERT INTO new_year_slots(place, username_key, username) VALUES (?, ?, ?)",
@@ -158,11 +138,12 @@ class Database:
 
     async def reroll_new_year_place(self, place: int, revision: int, actor_id: int) -> dict[str, Any]:
         """Only replace the selected place, never reuse a previously drawn name."""
-        if not 1 <= place <= NEW_YEAR_PLACES or utcnow() < from_iso(NEW_YEAR_END):
-            raise ValueError("Розыгрыш ещё не завершён или место неверно.")
         async with aiosqlite.connect(self.path, timeout=15.0) as conn:
             conn.row_factory = aiosqlite.Row
             await conn.execute("BEGIN IMMEDIATE")
+            cfg = await ny_settings(conn)
+            if not 1 <= place <= cfg['prize_count'] or utcnow() < from_iso(cfg['end_at']):
+                raise ValueError("Розыгрыш ещё не завершён или место неверно.")
             async with conn.execute("SELECT * FROM new_year_slots WHERE place=?", (place,)) as cur:
                 slot = await cur.fetchone()
             if not slot or not slot["username_key"]:
@@ -172,7 +153,7 @@ class Database:
             async with conn.execute(
                 "SELECT username_key, username FROM new_year_applications WHERE created_at < ? "
                 "AND username_key NOT IN (SELECT new_key FROM new_year_draw_history WHERE new_key IS NOT NULL)",
-                (to_iso(from_iso(NEW_YEAR_END)),),
+                (to_iso(from_iso(cfg['end_at'])),),
             ) as cur:
                 candidates = await cur.fetchall()
             replacement = secrets.SystemRandom().choice(candidates) if candidates else None
@@ -331,7 +312,7 @@ class Database:
                     notified_at TEXT
                 );
                 CREATE TABLE IF NOT EXISTS new_year_slots (
-                    place INTEGER PRIMARY KEY CHECK(place BETWEEN 1 AND 32),
+                    place INTEGER PRIMARY KEY CHECK(place BETWEEN 1 AND 99),
                     username_key TEXT UNIQUE,
                     username TEXT,
                     revision INTEGER NOT NULL DEFAULT 0
@@ -910,6 +891,7 @@ class Database:
                 """
             )
             await db.commit()
+        await self.init_new_year_admin()
 
     async def ensure_user(
         self,

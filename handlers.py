@@ -53,6 +53,7 @@ from catalog import (
 )
 from config import Config
 from db import Database, NEW_YEAR_PLACES, from_iso, utcnow
+from new_year_admin import register_ny_admin
 from device_identity import merge_profiles_with_panel_ips
 from gift_qr import gift_link, gift_qr_png, parse_gift_token
 from emoji import EmojiBank
@@ -1064,6 +1065,8 @@ def build_router(
 
     async def has_full_admin_access(user_id: int) -> bool:
         return (await get_admin_role(user_id)) in {"owner", "full"}
+
+    register_ny_admin(router, db, has_full_admin_access)
 
     def is_owner(user_id: int) -> bool:
         return user_id in config.admin_ids
@@ -4937,14 +4940,16 @@ def build_router(
         draw, slots = await db.new_year_results()
         kb = InlineKeyboardBuilder()
         if not draw:
-            lines = ["🎄 <b>Итоги новогоднего розыгрыша</b>", "", "Розыгрыш ещё идёт. Итоги — 1 января в 00:00 (Магнитогорск)."]
+            settings = await db.new_year_settings()
+            date = from_iso(settings["end_at"]).astimezone(timezone(timedelta(hours=5))).strftime("%d.%m.%Y %H:%M")
+            lines = ["🎄 <b>Итоги новогоднего розыгрыша</b>", "", f"Розыгрыш ещё идёт. Итоги — {date} (Магнитогорск)."]
         else:
             size = 8
             last = (len(slots) - 1) // size
             page = max(0, min(requested, last))
             count = sum(bool(s["username"]) for s in slots)
             lines = ["🏆 <b>Итоги новогоднего розыгрыша</b>", "",
-                     f"Победителей: <b>{count}/{NEW_YEAR_PLACES}</b> · {page + 1}/{last + 1}",
+                     f"Победителей: <b>{count}/{len(slots)}</b> · {page + 1}/{last + 1}",
                      "Предварительные итоги. Подписки проверяются вручную.", ""]
             for slot in slots[page * size:(page + 1) * size]:
                 place, name = slot["place"], slot["username"]
@@ -5009,7 +5014,7 @@ def build_router(
 
     @router.callback_query(F.data.regexp(r"^admin:newyear:\d{1,8}$"))
     async def admin_new_year_applications(callback: CallbackQuery) -> None:
-        if not await has_full_admin_access(callback.from_user.id) or not callback.message:
+        if not await has_full_admin_access(callback.from_user.id) or not callback.message or callback.message.chat.type != "private":
             await safe_callback_answer(callback, "Нет доступа", show_alert=True)
             return
         requested = int(callback.data.rsplit(":", 1)[-1])
@@ -5038,6 +5043,7 @@ def build_router(
             nav.append(blue_inline_button("→", callback_data=f"admin:newyear:{page + 1}", premium_icon=False))
         if nav:
             kb.row(*nav)
+        kb.row(blue_inline_button("⚙️ Управление розыгрышем", callback_data="admin:nytools"))
         kb.row(blue_inline_button("📈 Заявки по дням", callback_data="admin:nydaily"))
         kb.row(blue_inline_button("🏆 Итоги и рероллы", callback_data="admin:nyresults:0"))
         kb.row(blue_inline_button("🔄 Обновить", callback_data=f"admin:newyear:{page}"))
