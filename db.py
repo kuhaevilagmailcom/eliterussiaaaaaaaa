@@ -96,6 +96,20 @@ class Database:
                 rows = [dict(row) for row in await cursor.fetchall()]
         return rows, unique, submissions
 
+    async def new_year_daily_stats(self, days: int = 14) -> list[tuple[str, int]]:
+        """New unique registrations per Magnitogorsk calendar day."""
+        days = max(1, min(31, int(days)))
+        local_now = utcnow().astimezone(timezone(timedelta(hours=5)))
+        dates = [(local_now.date() - timedelta(days=i)).isoformat() for i in range(days)]
+        async with aiosqlite.connect(self.path, timeout=15.0) as conn:
+            async with conn.execute(
+                "SELECT date(created_at, '+5 hours') AS local_day, COUNT(*) "
+                "FROM new_year_applications WHERE date(created_at, '+5 hours') >= ? "
+                "GROUP BY local_day", (dates[-1],),
+            ) as cur:
+                counts = dict(await cur.fetchall())
+        return [(day, int(counts.get(day, 0))) for day in dates]
+
     async def ensure_new_year_draw(self) -> bool:
         """Atomic and idempotent draw, independent of browser traffic."""
         if utcnow() < from_iso(NEW_YEAR_END):

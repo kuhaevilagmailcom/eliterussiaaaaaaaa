@@ -5038,9 +5038,28 @@ def build_router(
             nav.append(blue_inline_button("→", callback_data=f"admin:newyear:{page + 1}", premium_icon=False))
         if nav:
             kb.row(*nav)
+        kb.row(blue_inline_button("📈 Заявки по дням", callback_data="admin:nydaily"))
         kb.row(blue_inline_button("🏆 Итоги и рероллы", callback_data="admin:nyresults:0"))
         kb.row(blue_inline_button("🔄 Обновить", callback_data=f"admin:newyear:{page}"))
         kb.row(blue_inline_button("⬅️ Админка", callback_data="admin:home"))
+        await safe_callback_answer(callback)
+        await send_screen(callback.message, callback.from_user, "\n".join(lines), reply_markup=kb.as_markup())
+
+    @router.callback_query(F.data == "admin:nydaily")
+    async def admin_new_year_daily(callback: CallbackQuery) -> None:
+        if not await has_full_admin_access(callback.from_user.id) or not callback.message or callback.message.chat.type != "private":
+            await safe_callback_answer(callback, "Нет доступа", show_alert=True)
+            return
+        rows = await db.new_year_daily_stats(14)
+        peak = max((count for _, count in rows), default=0)
+        lines = ["📈 <b>Новые заявки по дням</b>", "Последние 14 дней · Магнитогорск (UTC+5)", ""]
+        for day, count in rows:
+            bars = "▰" * max(1, round(10 * count / peak)) if count and peak else "—"
+            lines.append(f"{day[8:10]}.{day[5:7]} · <b>{count}</b> {bars}")
+        lines.extend(["", f"Всего за период: <b>{sum(count for _, count in rows)}</b>", "Учитываются первые заявки каждого юзернейма, без повторов."])
+        kb = InlineKeyboardBuilder()
+        kb.row(blue_inline_button("🔄 Обновить", callback_data="admin:nydaily"))
+        kb.row(blue_inline_button("⬅️ НГ-заявки", callback_data="admin:newyear:0"))
         await safe_callback_answer(callback)
         await send_screen(callback.message, callback.from_user, "\n".join(lines), reply_markup=kb.as_markup())
 

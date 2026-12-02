@@ -9,11 +9,12 @@ function tick(){
  const remaining=Math.max(0,Math.ceil((deadline-(Date.now()+offset))/1000));
  const vals=[Math.floor(remaining/86400),Math.floor(remaining/3600)%24,Math.floor(remaining/60)%60,remaining%60];
  ['days','hours','minutes','seconds'].forEach((id,i)=>{const el=document.getElementById(id);if(el){const v=String(vals[i]).padStart(2,'0');if(el.textContent!==v)el.textContent=v}});
- if(remaining===0){join.disabled=true;join.textContent='Розыгрыш завершён'}
+ const finalDay=remaining>0&&remaining<=86400;$('.countdown').classList.toggle('last-day',finalDay);$('#last-day').hidden=!finalDay;
+ if(remaining===0){join.disabled=true;join.textContent='Розыгрыш завершён';$('#chance').hidden=true;window.GIVEAWAY_CLOSED=true;}
 }
 function renderWinners(data){
  if(!data.drawn||!Array.isArray(data.winners))return;
- const label=$('#results-label');if(label)label.hidden=false;
+ const label=$('#results-label');if(label)label.hidden=false;$('#winner-search').hidden=false;
  const heading=$('#prize-heading');if(heading)heading.textContent='Итоги розыгрыша';
  for(const item of data.winners){
   if(!Number.isInteger(item.place)||item.place<1||item.place>(window.GIVEAWAY?.prizes?.length||32))continue;
@@ -27,7 +28,7 @@ function renderWinners(data){
   const name=winner?'@'+winner:'Нет победителя';
   const text=document.createElement('span');text.className='winner-ribbon-text';text.textContent=name;ribbon.replaceChildren(text);ribbon.title=name;ribbon.classList.toggle('is-long',name.length>18);
   card.setAttribute('aria-label','Приз '+item.place+' · '+name);
-  ribbon.classList.remove('winner-changed');void ribbon.offsetWidth;ribbon.classList.add('winner-changed');
+  ribbon.classList.remove('winner-changed');card.classList.remove('winner-reveal');void ribbon.offsetWidth;ribbon.classList.add('winner-changed');card.style.setProperty('--reveal-delay',Math.min(item.place-1,15)*45+'ms');card.classList.add('winner-reveal');
  }
 }
 async function refresh(){
@@ -41,6 +42,7 @@ async function refresh(){
   if(Number.isInteger(data.participants)&&data.participants>=0){const value=fmt.format(data.participants);if(participantLabel)participantLabel.textContent=participantForms[plural.select(data.participants)];if(counter.textContent!==value){counter.textContent=value;counter.classList.remove('count-pop');void counter.offsetWidth;counter.classList.add('count-pop')}}
   renderWinners(data);
   tick();
+  window.dispatchEvent(new CustomEvent('giveaway:status',{detail:data}));
  }catch{}finally{busy=false}
 }
 window.GIVEAWAY_REFRESH=refresh;tick();refresh();setInterval(tick,250);

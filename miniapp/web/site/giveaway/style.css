@@ -247,3 +247,24 @@ dialog[open]{animation:sheet-in .36s cubic-bezier(.18,.84,.25,1.13) both}dialog:
   .rules-buttons{margin-top:12px;gap:8px}
   .rules-buttons .rule-btn{width:100%;min-height:44px;padding:10px 14px;border-radius:12px}
 }
+
+/* Revision 21: lightweight giveaway extras, accessible controls, mobile layout. */
+[hidden]{display:none!important}
+.share-button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:5px 10px;background:transparent;border:0;color:#dacbd9;font:600 12px Montserrat,Arial,sans-serif;cursor:pointer;border-radius:10px}
+.share-button svg{width:17px;height:17px}.share-button:hover{color:#ff81c0;background:#ff329711}.share-status{font-size:11px;text-align:center;color:#e5bed7}.join-hero.is-registered{background:linear-gradient(180deg,#fba0cd,#ff66b1);color:#21121c}
+.chance{max-width:430px;margin-top:12px;padding:10px 12px;border:1px solid #ffffff20;border-radius:14px;background:#211e28c9}
+.chance-line{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;font-weight:600}.chance-line strong{color:#ff83c1;font-size:18px;font-variant-numeric:tabular-nums}
+.chance-track{height:5px;border-radius:8px;background:#ffffff16;margin:7px 0;overflow:hidden}.chance-track i{height:100%;display:block;width:0;background:#ff3297;border-radius:8px;transition:width .5s ease}.chance small{color:#c3b9c9;font-size:10px;line-height:1.35;display:block}
+.countdown.last-day{border-color:#ff455d;animation:finalDayPulse 2.4s ease-in-out infinite}#last-day{color:#ff8493;font-size:10px;font-weight:800;white-space:nowrap}.countdown-head:has(#last-day:not([hidden])){justify-content:space-between;flex-wrap:wrap}
+@keyframes finalDayPulse{0%,100%{box-shadow:0 0 6px #ff334522}50%{box-shadow:0 0 22px #ff334577}}
+.prize-filters{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 12px}.prize-filters button,.winner-search button{font:700 12px Montserrat,Arial,sans-serif;color:#eee6ee;background:#29242e;border:1px solid #ffffff25;border-radius:12px;padding:9px 14px;cursor:pointer;min-height:36px}
+.prize-filters button[aria-pressed=true]{background:#ff3297;color:#170b13;border-color:#ff76bd}.prize-filters button:focus-visible,.share-button:focus-visible,.winner-search button:focus-visible{outline:2px solid #ff85c6;outline-offset:2px}
+.winner-search{background:#211c26;border:1px solid #ffffff20;border-radius:16px;padding:14px;margin:0 0 14px;max-width:540px}.winner-search label{font-size:13px;font-weight:700;display:block;margin-bottom:8px}.winner-search-row{display:flex;gap:8px}.winner-search input{flex:1;min-width:0;background:#151219;color:white;border:1px solid #ffffff25;border-radius:10px;padding:10px;font:600 16px Montserrat,Arial,sans-serif}.winner-search button{background:#ff3297;color:#170b13}.winner-search p{font-size:12px;line-height:1.5;margin:8px 0 0;min-height:1em}.prize.winner-found{outline:3px solid #fff;outline-offset:2px}
+.prize.winner-reveal .winner-ribbon{animation-delay:var(--reveal-delay,0ms)}.prize.winner-reveal>img,.prize.winner-reveal>svg{animation:prizeReveal .6s ease both;animation-delay:var(--reveal-delay,0ms)}
+@keyframes prizeReveal{0%{opacity:.3;scale:.85}65%{opacity:1;scale:1.05}100%{scale:1}}
+.giveaway-snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:8;opacity:.38}.giveaway-snow i{position:absolute;top:-12px;left:var(--left);width:var(--size);height:var(--size);background:#fff;border-radius:50%;animation:snowFall var(--duration) var(--delay) linear infinite}
+@keyframes snowFall{to{transform:translate3d(35px,105vh,0)}}
+.giveaway-confetti{position:fixed;left:50%;top:60%;width:0;height:0;pointer-events:none;z-index:9999}.giveaway-confetti i{position:absolute;width:7px;height:11px;border-radius:2px;animation:confettiBurst 1.65s var(--d) ease-out both}
+@keyframes confettiBurst{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:1}55%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r))}100%{opacity:0;transform:translate(var(--x),65vh) rotate(var(--r))}}
+@media(max-width:700px){.chance{margin-top:8px;max-width:none;padding:9px 11px}.share-button{min-height:30px;padding:4px 10px}.join-group{gap:4px}.join-group .share-button{order:3}.join-group .share-status{order:4}.prize-filters{gap:6px;margin-bottom:10px}.prize-filters button{padding:7px 10px;min-height:34px;font-size:11px}.winner-search{padding:11px}.chance small{font-size:10px}.giveaway-snow{opacity:.26}}
+@media(prefers-reduced-motion:reduce){.giveaway-snow,.giveaway-confetti{display:none}.countdown.last-day,.prize.winner-reveal>img,.prize.winner-reveal>svg{animation:none}}
