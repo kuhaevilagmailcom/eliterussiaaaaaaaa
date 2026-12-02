@@ -268,3 +268,77 @@ dialog[open]{animation:sheet-in .36s cubic-bezier(.18,.84,.25,1.13) both}dialog:
 @keyframes confettiBurst{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:1}55%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r))}100%{opacity:0;transform:translate(var(--x),65vh) rotate(var(--r))}}
 @media(max-width:700px){.chance{margin-top:8px;max-width:none;padding:9px 11px}.share-button{min-height:30px;padding:4px 10px}.join-group{gap:4px}.join-group .share-button{order:3}.join-group .share-status{order:4}.prize-filters{gap:6px;margin-bottom:10px}.prize-filters button{padding:7px 10px;min-height:34px;font-size:11px}.winner-search{padding:11px}.chance small{font-size:10px}.giveaway-snow{opacity:.26}}
 @media(prefers-reduced-motion:reduce){.giveaway-snow,.giveaway-confetti{display:none}.countdown.last-day,.prize.winner-reveal>img,.prize.winner-reveal>svg{animation:none}}
+
+/* Revision 23: restrained editorial styling. One participation area,
+   flatter surfaces, no stacked progress card or excessive pink glows. */
+.hero{position:relative;min-height:0;padding-bottom:24px}
+.hero-copy{position:relative;z-index:1}
+.header .organizer-name{font-weight:700;font-size:clamp(16px,1.5vw,24px)}
+.tag{border:1px solid #ff3297a0;border-radius:8px;font-size:clamp(13px,1.35vw,22px);padding:5px 10px;gap:7px;line-height:1.15;background:transparent}
+.tag svg{width:20px;height:20px}
+.hero-copy .reference-heading{margin-top:12px;margin-bottom:24px}
+.heading-32 .heading-bottom{gap:4%;margin-top:1.8%;align-items:center}
+.heading-32 .heading-number{font-size:clamp(56px,8vw,130px);font-size:18.8cqw;letter-spacing:-.035em;line-height:.86;transform:none;margin:0;padding-right:2%}
+.heading-32 .heading-pill{font-size:clamp(26px,3.8vw,62px);font-size:9.1cqw;margin-left:0;padding:1.7% 4.2% 2%;background:#f5f5f5;border-radius:999px}
+.actions{align-items:center;gap:18px;max-width:760px}
+.countdown{background:#1d1922;border:1px solid #ffffff19;border-radius:14px;padding:12px;max-width:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.countdown-head{font-size:12px;color:#d9d2dc;font-weight:600;margin-bottom:10px}
+.countdown-digits{gap:6px}
+.countdown-digits>div{border:0;background:#2b2630;border-radius:8px;padding:9px 3px 7px}
+.countdown-digits b{font-size:clamp(22px,2.1vw,32px);font-weight:700;letter-spacing:-.035em}
+.countdown-digits small{font-size:10px;color:#b9b1bf}
+.chance{margin:11px 0 0;padding:10px 0 0;max-width:none;background:none;border:0;border-top:1px solid #ffffff16;border-radius:0}
+.chance-line{font-size:12px;font-weight:500;gap:8px}
+.chance-line strong{font-size:15px;font-weight:700;color:#f5f1f5}
+.chance-track{display:none}
+.chance small{font-size:10px;line-height:1.4;margin-top:4px;color:#a49aa9}
+.join-group{min-width:0;gap:9px}
+.join-group .join-hero{min-width:200px;min-height:52px;padding:10px 14px;border:0;border-radius:12px;background:#ff3297;box-shadow:none;font-size:18px;font-weight:750;color:#190c15;gap:14px}
+.join-group .join-hero.is-registered{background:#e8e2e8;color:#211b24}
+.join-hero .join-arrow{background:none;width:24px;height:24px;font-size:21px;border-radius:0}
+.join-hero:hover,.primary:hover{filter:none;box-shadow:none;transform:none}
+.join-hero:hover .join-arrow{background:none}
+.join-hero:active,.primary:active{transform:scale(.98)}
+.participants{font-weight:500;color:#d4ccd6;font-size:12px;gap:6px}
+.participants strong{font-size:18px;font-weight:700}
+.live-dot{width:6px;height:6px;box-shadow:none}
+.share-button{color:#c1b6c4;font-weight:500;min-height:30px}
+.prize:not(.is-secret):not(.has-winner):not(.no-winner){background:#211e26;border-color:#ffffff20}
+.prize:not(.is-secret)::after{display:none}
+.prize:not(.is-secret)::before{background:none}
+.prize:not(.is-secret):hover{transform:translateY(-2px);box-shadow:none;border-color:#ffffff4d}
+.prize:not(.is-secret):hover img,.prize:not(.is-secret):hover svg{transform:none;filter:none}
+.prize:not(.is-secret).is-selected,.prize:not(.is-secret):focus-visible{box-shadow:none;border-color:#ff3297}
+.prize.is-secret,.prize.is-secret.has-winner,.prize.is-secret.no-winner{box-shadow:0 0 12px #a855ff30}
+.prize.is-secret .mystery-art{filter:none}
+.prize-filters{gap:5px;margin-bottom:13px}
+.prize-filters button{background:transparent;border:1px solid transparent;color:#bfb5c3;font-weight:600;border-radius:8px;padding:8px 12px}
+.prize-filters button[aria-pressed=true]{background:#312731;border-color:#ffffff15;color:#ff83bf}
+dialog{background:#211c26;box-shadow:0 20px 60px #0007;border-radius:20px}
+dialog::backdrop{backdrop-filter:blur(4px)}
+.giveaway-snow{position:absolute;inset:0;z-index:0;opacity:.19}
+.giveaway-snow i{animation-duration:var(--duration)}
+@media(min-width:701px) and (max-width:1100px){
+ .hero-copy{width:83%}
+ .actions{gap:12px}.join-group .join-hero{min-width:175px;font-size:16px}
+}
+@media(max-width:700px){
+ .hero{padding-bottom:10px}.header .organizer-name{font-size:16px}
+ .tag{font-size:12px;padding:4px 8px}.tag svg{width:15px;height:15px}
+ .hero-copy .reference-heading{margin-top:10px;margin-bottom:15px}
+ .actions{gap:11px;align-items:stretch}
+ .countdown{padding:10px;border-radius:12px}
+ .countdown-head{font-size:11px;margin-bottom:7px}
+ .countdown-digits>div{padding:7px 2px 6px}
+ .countdown-digits b{font-size:clamp(21px,6.6vw,28px)}
+ .countdown-digits small{font-size:9px}
+ .chance{margin:9px 0 0;padding:8px 0 0}
+ .chance-line{font-size:11px}.chance-line strong{font-size:14px}
+ .chance small{font-size:10px}
+ .join-group{gap:5px}
+ .join-group .join-hero{min-width:0;min-height:46px;font-size:16px;border-radius:11px;padding:9px 12px}
+ .join-hero .join-arrow{width:24px;height:24px;font-size:20px}
+ .participants strong{font-size:15px}
+ .prize-filters button{font-size:12px;padding:7px 9px}
+ .giveaway-snow{opacity:.13}
+}

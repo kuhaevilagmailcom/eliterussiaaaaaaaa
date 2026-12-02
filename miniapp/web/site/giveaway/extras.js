@@ -16,7 +16,7 @@ change.addEventListener('click',resetReceipt);
 function confetti(){
  if(reduced)return;
  const layer=document.createElement('div');layer.className='giveaway-confetti';layer.setAttribute('aria-hidden','true');const colors=['#ff3297','#ffcf54','#9d73ff','#62dfff','#fff'];
- for(let i=0;i<42;i++){const p=document.createElement('i');p.style.setProperty('--x',((Math.random()-.5)*Math.min(innerWidth,520))+'px');p.style.setProperty('--y',(-80-Math.random()*240)+'px');p.style.setProperty('--r',(Math.random()*800-400)+'deg');p.style.setProperty('--d',(Math.random()*180)+'ms');p.style.background=colors[i%colors.length];layer.append(p)}
+ for(let i=0;i<28;i++){const p=document.createElement('i');p.style.setProperty('--x',((Math.random()-.5)*Math.min(innerWidth,520))+'px');p.style.setProperty('--y',(-80-Math.random()*240)+'px');p.style.setProperty('--r',(Math.random()*800-400)+'deg');p.style.setProperty('--d',(Math.random()*180)+'ms');p.style.background=colors[i%colors.length];layer.append(p)}
  document.body.append(layer);setTimeout(()=>layer.remove(),2000)
 }
 window.addEventListener('giveaway:registered',e=>{receipt=e.detail.username;try{localStorage.setItem(key,receipt)}catch{}applyReceipt();renderChance();if(!e.detail.already){const dialog=$('#join-dialog');if(dialog.open)dialog.close();confetti()}});
@@ -45,5 +45,5 @@ function searchWinner(scroll){
 $('#winner-search').addEventListener('submit',e=>{e.preventDefault();searched=true;searchWinner(true)});
 $('#winner-name').addEventListener('input',()=>{searched=false;$('#winner-search-status').textContent='';document.querySelectorAll('.winner-found').forEach(c=>c.classList.remove('winner-found'))});
 window.addEventListener('giveaway:status',e=>{lastStatus=e.detail;renderChance();if(searched&&lastStatus.drawn)searchWinner(false)});
-if(!reduced){const snow=document.createElement('div');snow.className='giveaway-snow';snow.setAttribute('aria-hidden','true');for(let i=0;i<18;i++){const dot=document.createElement('i');dot.style.setProperty('--left',(Math.random()*100)+'%');dot.style.setProperty('--size',(2+Math.random()*3)+'px');dot.style.setProperty('--duration',(9+Math.random()*12)+'s');dot.style.setProperty('--delay',(-Math.random()*22)+'s');snow.append(dot)}document.body.append(snow)}
+if(!reduced){const snow=document.createElement('div');snow.className='giveaway-snow';snow.setAttribute('aria-hidden','true');for(let i=0;i<10;i++){const dot=document.createElement('i');dot.style.setProperty('--left',(Math.random()*100)+'%');dot.style.setProperty('--size',(2+Math.random()*3)+'px');dot.style.setProperty('--duration',(9+Math.random()*12)+'s');dot.style.setProperty('--delay',(-Math.random()*22)+'s');snow.append(dot)}document.querySelector('.hero').append(snow)}
 })();
