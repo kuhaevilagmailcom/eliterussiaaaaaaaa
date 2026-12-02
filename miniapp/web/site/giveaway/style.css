@@ -231,3 +231,19 @@ dialog[open]{animation:sheet-in .36s cubic-bezier(.18,.84,.25,1.13) both}dialog:
 @keyframes secretBorderOrbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @media(max-width:700px){.prize.is-secret,.prize.is-secret.has-winner,.prize.is-secret.no-winner{border:0;--rgb-width:3px}.prize.is-secret::after,.prize.is-secret:hover::after{border-radius:calc(15px - var(--rgb-width))}}
 @media(prefers-reduced-motion:reduce){.prize.is-secret::before,.prize.is-secret:hover::before{animation:none}}
+
+/* Revision 20: readable mobile instructions and footer, with natural text wrapping. */
+@media(max-width:700px){
+  .how{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:0}
+  .how h2,.rules h2{font-size:23px;line-height:1.2}
+  .steps{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;padding:12px;border-radius:16px;min-width:0;width:100%}
+  .steps>div{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:12px;min-width:0}
+  .steps b{width:36px;height:36px;border-radius:11px;font-size:20px;line-height:1}
+  .steps span{display:block;min-width:0;font-size:14px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+  .steps span br,.steps i{display:none}
+  .down{display:none}
+  .rules{display:block;margin:22px 0 0;padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));width:100%;min-width:0}
+  .rules p{font-size:13px;line-height:1.6;margin:10px 0 0;overflow-wrap:anywhere}
+  .rules-buttons{margin-top:12px;gap:8px}
+  .rules-buttons .rule-btn{width:100%;min-height:44px;padding:10px 14px;border-radius:12px}
+}
