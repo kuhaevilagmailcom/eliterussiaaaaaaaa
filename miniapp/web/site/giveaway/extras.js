@@ -19,7 +19,7 @@ function confetti(){
  for(let i=0;i<42;i++){const p=document.createElement('i');p.style.setProperty('--x',((Math.random()-.5)*Math.min(innerWidth,520))+'px');p.style.setProperty('--y',(-80-Math.random()*240)+'px');p.style.setProperty('--r',(Math.random()*800-400)+'deg');p.style.setProperty('--d',(Math.random()*180)+'ms');p.style.background=colors[i%colors.length];layer.append(p)}
  document.body.append(layer);setTimeout(()=>layer.remove(),2000)
 }
-window.addEventListener('giveaway:registered',e=>{receipt=e.detail.username;try{localStorage.setItem(key,receipt)}catch{}applyReceipt();renderChance();if(!e.detail.already)confetti()});
+window.addEventListener('giveaway:registered',e=>{receipt=e.detail.username;try{localStorage.setItem(key,receipt)}catch{}applyReceipt();renderChance();if(!e.detail.already){const dialog=$('#join-dialog');if(dialog.open)dialog.close();confetti()}});
 applyReceipt();
 const share=$('#share-giveaway'),shareStatus=$('#share-status'),shareUrl='https://mgnvpn.ru/';
 share.addEventListener('click',async()=>{shareStatus.hidden=true;try{if(navigator.share){await navigator.share({title:'Новогодний розыгрыш от Лимузинова',text:'32 приза — участвуй!',url:shareUrl});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(shareUrl);shareStatus.textContent='Ссылка скопирована';shareStatus.hidden=false}catch{window.prompt('Скопируй ссылку на розыгрыш:',shareUrl)}});
