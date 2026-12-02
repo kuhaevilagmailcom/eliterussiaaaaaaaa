@@ -634,7 +634,9 @@ class MiniAppServer:
         _, unique, _ = await self.db.new_year_applications_page(page_size=1)
         draw, slots = await self.db.new_year_results()
         settings, prizes = await self.db.new_year_catalog()
+        preview = await self.db.new_year_test_preview() if not draw else None
         return web.json_response({
+            "test_preview": preview,
             "participants": unique,
             "drawn": bool(draw),
             "winners": [{"place": s["place"], "username": s["username"], "revision": s["revision"]} for s in slots] if draw else [],

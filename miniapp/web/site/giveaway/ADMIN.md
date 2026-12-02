@@ -12,3 +12,5 @@ Admin → НГ-заявки → Управление розыгрышем. All c
 - Existing applications remain intact. Deleted usernames cannot register again. Prizes and entrants cannot be edited after close; real rerolls remain available.
 - Telegram preview uses a public JPEG at /giveaway-preview.jpg; third-party caches may delay updates.
 - No changes to VPN, payment or post-removal routes.
+
+- Test on website: open Тест итогов in the bot, enable/disable demo results or reroll demo place 1. Synthetic data is stored separately and clearly labelled; expires in 30 minutes or at the real deadline. Real registrations and draw are untouched. Public status returns test_preview separately from real winners. Demo controls are available before the real draw.

@@ -149,21 +149,51 @@ def register_ny_admin(router, db, has_access):
             return
         await screen(m,f'✅ Изображение приза №{place} обновлено.',[tools_back])
 
+    async def test_screen(c):
+        preview=await db.new_year_test_preview()
+        if preview:
+            expires=parse(preview['expires_at']).astimezone(LOCAL_TZ).strftime('%H:%M:%S')
+            lines=['🧪 <b>Тест на сайте включён</b>',
+                   f'Тестовых победителей: {len(preview["winners"])}.',
+                   f'Автоотключение в {expires} (МГН) или в момент настоящих итогов.',
+                   'На сайте показаны вымышленные победители с пометкой «ТЕСТ».',
+                   'Настоящие заявки и результаты не изменяются.',
+                   '<a href="https://mgnvpn.ru/">Открыть сайт</a>']
+            rows=[[('⏹ Выключить тест','admin:nytestoff')],
+                  [('Реролл тестового места №1','admin:nytestreroll')],
+                  [('Заново выбрать тестовых победителей','admin:nyteston')],tools_back]
+        else:
+            lines=['🧪 <b>Тест на сайте выключен</b>',
+                   'Включите демонстрацию итогов, чтобы увидеть анимацию, карточки и реролл.',
+                   'Посетители увидят пометку «ТЕСТ». Реальные данные останутся в сохранности.',
+                   'Тест выключается вручную или автоматически через 30 минут.']
+            rows=[[('▶ Включить тест на сайте','admin:nyteston')],tools_back]
+        await screen(c.message,'\n\n'.join(lines),rows)
+
     @router.callback_query(F.data=='admin:nytest')
     async def test(c):
         if not await cb_allowed(c):return
         await c.answer()
-        s=await db.new_year_settings()
-        count=s['prize_count']
-        candidates=[f'test_user_{i:03d}' for i in range(1,count+21)]
-        selected=secrets.SystemRandom().sample(candidates,count)
-        reserve=[x for x in candidates if x not in selected]
-        replacement=secrets.SystemRandom().choice(reserve)
-        lines=['🧪 <b>ТЕСТ · не настоящие итоги</b>',f'Искусственных участников: {len(candidates)}. Призов: {count}.','']
-        lines.extend(f'{i}. @{name}' for i,name in enumerate(selected[:12],1))
-        if count>12:lines.append(f'… ещё {count-12} мест')
-        lines.extend(['',f'Тест реролла №1: @{selected[0]} → @{replacement}','Настоящие заявки, таймер, результаты и сайт не изменены.'])
-        await screen(c.message,'\n'.join(lines),[[('Повторить тест','admin:nytest')],tools_back])
+        await test_screen(c)
+
+    @router.callback_query(F.data.in_({'admin:nyteston','admin:nytestoff','admin:nytestreroll'}))
+    async def test_control(c):
+        if not await cb_allowed(c):return
+        try:
+            if c.data=='admin:nyteston':
+                await db.new_year_enable_test(c.from_user.id)
+                answer='Тест включён'
+            elif c.data=='admin:nytestoff':
+                await db.new_year_disable_test()
+                answer='Тест выключен'
+            else:
+                await db.new_year_test_reroll(c.from_user.id)
+                answer='Тестовое место №1 обновлено'
+        except ValueError as exc:
+            await c.answer(str(exc),show_alert=True)
+            return
+        await c.answer(answer)
+        await test_screen(c)
 
     @router.callback_query(F.data=='admin:nyexport')
     async def export(c):

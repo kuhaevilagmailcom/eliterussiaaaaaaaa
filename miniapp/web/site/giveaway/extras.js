@@ -41,10 +41,10 @@ function searchWinner(scroll){
  const match=[...document.querySelectorAll('.prize[data-winner]')].find(c=>c.dataset.winner.toLowerCase()===name);
  if(!match){out.textContent='В текущем списке победителей этот юзернейм не найден.';return}
  if(scroll){filter('all');match.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});match.focus({preventScroll:true})}
- match.classList.add('winner-found');out.textContent='Поздравляем! Твой юзернейм на месте №'+match.dataset.place+' — '+match.querySelector('strong').textContent+'.';
+ match.classList.add('winner-found');out.textContent=(lastStatus.test_mode?'ТЕСТ: найдено место №':'Поздравляем! Твой юзернейм на месте №')+match.dataset.place+' — '+match.querySelector('strong').textContent+'.';
 }
 $('#winner-search').addEventListener('submit',e=>{e.preventDefault();searched=true;searchWinner(true)});
 $('#winner-name').addEventListener('input',()=>{searched=false;$('#winner-search-status').textContent='';document.querySelectorAll('.winner-found').forEach(c=>c.classList.remove('winner-found'))});
-window.addEventListener('giveaway:status',e=>{lastStatus=e.detail;renderChance();if(searched&&lastStatus.drawn)searchWinner(false)});
+window.addEventListener('giveaway:status',e=>{if(Boolean(lastStatus?.test_mode)!==Boolean(e.detail.test_mode)){searched=false;$('#winner-search-status').textContent=''}lastStatus=e.detail;renderChance();if(searched&&lastStatus.drawn)searchWinner(false)});
 if(!reduced){const snow=document.createElement('div');snow.className='giveaway-snow';snow.setAttribute('aria-hidden','true');for(let i=0;i<10;i++){const dot=document.createElement('i');dot.style.setProperty('--left',(Math.random()*100)+'%');dot.style.setProperty('--size',(2+Math.random()*3)+'px');dot.style.setProperty('--duration',(9+Math.random()*12)+'s');dot.style.setProperty('--delay',(-Math.random()*22)+'s');snow.append(dot)}document.querySelector('.hero').append(snow)}
 })();

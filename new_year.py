@@ -6,6 +6,7 @@ short-lived; an administrator may not alter prizes or entrants after closing.
 from __future__ import annotations
 
 import hashlib
+import json
 import secrets
 import re
 from datetime import datetime, timedelta, timezone
@@ -93,6 +94,11 @@ class NewYearAdminMixin:
                 CREATE TABLE IF NOT EXISTS new_year_milestones (
                     threshold INTEGER PRIMARY KEY, sent_at TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS new_year_test_preview (
+                    id INTEGER PRIMARY KEY CHECK(id=1),
+                    expires_at TEXT NOT NULL, winners_json TEXT NOT NULL,
+                    actor_id INTEGER NOT NULL
+                );
             """)
             await conn.execute('BEGIN IMMEDIATE')
             await conn.execute('INSERT OR IGNORE INTO new_year_admin_settings VALUES (1,?,?)',
@@ -110,6 +116,66 @@ class NewYearAdminMixin:
                 await conn.execute('INSERT INTO new_year_slots SELECT place,username_key,username,revision FROM new_year_slots_old32')
                 await conn.execute('DROP TABLE new_year_slots_old32')
             await conn.commit()
+
+    async def new_year_test_preview(self):
+        async with aiosqlite.connect(self.path, timeout=15) as conn:
+            await conn.execute('BEGIN')
+            s = await settings(conn)
+            if now() >= parse(s['end_at']) or await (await conn.execute(
+                'SELECT 1 FROM new_year_draw WHERE id=1')).fetchone():
+                return None
+            row = await (await conn.execute(
+                'SELECT expires_at,winners_json FROM new_year_test_preview WHERE id=1'
+            )).fetchone()
+            if not row or now() >= parse(row[0]):
+                return None
+            winners = json.loads(row[1])
+            if len(winners) != s['prize_count']:
+                return None
+            return {'expires_at': row[0], 'winners': winners}
+
+    async def new_year_enable_test(self, actor_id):
+        """Generate synthetic winners in an isolated table, never in the real draw."""
+        async with aiosqlite.connect(self.path, timeout=15) as conn:
+            await conn.execute('BEGIN IMMEDIATE')
+            s = await editable(conn)
+            count = s['prize_count']
+            expires = min(now()+timedelta(minutes=30), parse(s['end_at']))
+            candidates = list(range(1, count+101))
+            chosen = secrets.SystemRandom().sample(candidates, count)
+            winners = [{'place': i, 'username': f'test_demo_{n:03d}', 'revision': 0}
+                       for i,n in enumerate(chosen,1)]
+            await conn.execute('INSERT OR REPLACE INTO new_year_test_preview VALUES (1,?,?,?)',
+                               (iso(expires),json.dumps(winners),actor_id))
+            await conn.commit()
+
+    async def new_year_disable_test(self):
+        async with aiosqlite.connect(self.path, timeout=15) as conn:
+            await conn.execute('DELETE FROM new_year_test_preview WHERE id=1')
+            await conn.commit()
+
+    async def new_year_test_reroll(self, actor_id):
+        async with aiosqlite.connect(self.path, timeout=15) as conn:
+            await conn.execute('BEGIN IMMEDIATE')
+            s = await editable(conn)
+            row = await (await conn.execute(
+                'SELECT expires_at,winners_json FROM new_year_test_preview WHERE id=1'
+            )).fetchone()
+            if not row or now() >= parse(row[0]):
+                raise ValueError('Сначала включите тест.')
+            winners = json.loads(row[1])
+            if len(winners) != s['prize_count']:
+                raise ValueError('Количество призов изменилось. Включите тест заново.')
+            used = {w['username'] for w in winners}
+            candidates = [f'test_demo_{i:03d}' for i in range(1,201)
+                          if f'test_demo_{i:03d}' not in used]
+            old = winners[0]['username']
+            winners[0]['username'] = secrets.SystemRandom().choice(candidates)
+            winners[0]['revision'] += 1
+            await conn.execute('UPDATE new_year_test_preview SET winners_json=?,actor_id=? WHERE id=1',
+                               (json.dumps(winners),actor_id))
+            await conn.commit()
+        return old,winners[0]['username']
 
     async def new_year_settings(self):
         async with aiosqlite.connect(self.path, timeout=15) as conn:

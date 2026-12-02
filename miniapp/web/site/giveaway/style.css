@@ -401,3 +401,6 @@ dialog::backdrop{backdrop-filter:blur(4px)}
 .heading-32 .heading-pill:not(.original-pill){flex-shrink:0;max-width:62%;font-size:8.6cqw;padding:1.7% 3.4% 2%;white-space:nowrap}
 .prize strong{overflow-wrap:anywhere;max-width:100%}
 @media(max-width:700px){.finished-copy{min-height:65px;padding:8px 3px}.finished-copy strong{font-size:21px}.finished-copy small{font-size:11px}}
+
+/* Revision 28: explicit public test preview, visually distinct from real results. */
+.test-banner{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid #e8ba6e77;border-radius:10px;background:#30251d;color:#ffe0a3;font-size:12px;line-height:1.4;margin:0 0 8px}.test-banner strong{font-size:11px;letter-spacing:.04em;flex-shrink:0}.test-banner span{min-width:0}.test-banner:not([hidden]){position:sticky;top:8px;z-index:20}@media(max-width:700px){.test-banner{flex-wrap:wrap;gap:3px;padding:8px 10px}.test-banner strong,.test-banner span{font-size:11px}}
