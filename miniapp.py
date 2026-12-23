@@ -2399,7 +2399,9 @@ class MiniAppServer:
             client_max_size=64 * 1024,
             middlewares=[security_headers],
         )
-        app.router.add_get("/", self.giveaway_landing)
+        app.router.add_get("/", self.landing)
+        app.router.add_get("/giveaway", self.giveaway_landing)
+        app.router.add_get("/giveaway/", self.giveaway_landing)
         app.router.add_get("/vpn", self.landing)
         app.router.add_get("/vpn/", self.landing)
         app.router.add_get("/agreement", self.agreement)
