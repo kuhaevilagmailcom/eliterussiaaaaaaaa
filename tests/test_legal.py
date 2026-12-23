@@ -37,7 +37,9 @@ def test_public_site_links_use_exact_telegraph_urls():
     assert 'href="https://telegra.ph/POLITIKA-KONFIDENCIALNOSTI-08-12-99"' in home
     assert 'href="https://telegra.ph/PUBLICHNAYA-OFERTA-08-12-15"' in home
     assert 'data-support-link' in home
-    assert 'id="renew-submit"' in home
+    assert 'id="renew-submit"' not in home
+    assert 'id="id-payment-form"' not in home
+    assert 'data-bot-link' in home
 
 
 def test_legacy_legal_routes_redirect_to_user_provided_documents():
