@@ -21,7 +21,7 @@ function confetti(){
 }
 window.addEventListener('giveaway:registered',e=>{receipt=e.detail.username;try{localStorage.setItem(key,receipt)}catch{}applyReceipt();renderChance();if(!e.detail.already){const dialog=$('#join-dialog');if(dialog.open)dialog.close();confetti()}});
 applyReceipt();
-const share=$('#share-giveaway'),shareStatus=$('#share-status'),shareUrl='https://mgnvpn.ru/';
+const share=$('#share-giveaway'),shareStatus=$('#share-status'),shareUrl='https://mgnvpn.ru/giveaway';
 share.addEventListener('click',async()=>{shareStatus.hidden=true;try{if(navigator.share){await navigator.share({title:'Новогодний розыгрыш от Лимузинова',text:'Новогодние подарки — участвуй!',url:shareUrl});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(shareUrl);shareStatus.textContent='Ссылка скопирована';shareStatus.hidden=false}catch{window.prompt('Скопируй ссылку на розыгрыш:',shareUrl)}});
 const filters=[...document.querySelectorAll('[data-filter]')];
 function filter(value){activeFilter=value;for(const b of filters)b.setAttribute('aria-pressed',String(b.dataset.filter===value));for(const c of document.querySelectorAll('.prize'))c.hidden=value!=='all'&&c.dataset.category!==value}
