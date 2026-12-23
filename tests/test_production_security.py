@@ -247,6 +247,12 @@ def test_http_security_routes_and_subscription(tmp_path, monkeypatch):
             app = await client.get('/app')
             assert root.status == app.status == 200
             root_html=await root.text()
+            assert 'VPN без лишних' in root_html
+            assert 'Новогодний розыгрыш' not in root_html
+            assert await (await client.get('/vpn')).text() == root_html
+            giveaway = await client.get('/giveaway')
+            assert giveaway.status == 200
+            assert 'Новогодний розыгрыш' in await giveaway.text()
             assert 'hero-copy' in root_html
             assert 'agreement-part' not in root_html
             agreement = await client.get('/agreement', allow_redirects=False)
