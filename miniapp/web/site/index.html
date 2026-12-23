@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#050505">
-  <meta name="description" content="MGN VPN — простой VPN через Telegram. Тарифы от 99 ₽.">
+  <meta name="description" content="MGN VPN — простой VPN через Telegram. Тарифы от 75 ₽.">
   <meta property="og:title" content="MGN VPN">
   <meta property="og:description" content="VPN без лишних настроек. Откройте бота, выберите тариф и подключитесь.">
   <meta property="og:type" content="website">
@@ -16,10 +16,9 @@
     <a class="logo" href="#top" aria-label="MGN VPN — на главную"><img src="/static/assets/mgn-vpn-logo.webp?v=8" alt="MGN VPN"></a>
     <nav aria-label="Основная навигация">
       <a href="#plans">Тарифы</a>
-      <a href="#renew">Оплата по ID</a>
       <a href="https://telegra.ph/PUBLICHNAYA-OFERTA-08-12-15" target="_blank" rel="noopener noreferrer">Пользовательское соглашение</a>
     </nav>
-    <a class="button button-small" data-bot-link href="#">Открыть бота</a>
+    <a class="button button-small" data-bot-link href="https://t.me/mgnvpn_bot?startapp">Открыть бота</a>
   </header>
 
   <main>
@@ -28,8 +27,8 @@
         <h1>VPN без лишних<br>настроек</h1>
         <p>Откройте бота, выберите тариф и подключитесь.</p>
         <div class="actions">
-          <a class="button" data-bot-link href="#">Открыть бота</a>
-          <a class="button button-outline" data-support-link href="#">Поддержка</a>
+          <a class="button" data-bot-link href="https://t.me/mgnvpn_bot?startapp">Открыть бота</a>
+          <a class="button button-outline" data-support-link href="https://t.me/mgnvpnsup">Поддержка</a>
         </div>
       </div>
       <div class="connection" aria-hidden="true">
@@ -41,65 +40,32 @@
     <section class="plans-section" id="plans">
       <div class="section-title">
         <h2>Тарифы</h2>
-        <p>Одно устройство включено. Дополнительный слот — <span data-extra-device-price>—</span>.</p>
+        <p>Выберите срок подписки. Итоговая стоимость указана в Telegram-боте.</p>
       </div>
       <div class="plans">
-        <a class="plan" data-bot-link href="#"><span>1 месяц</span><strong data-plan-price="30"></strong><em data-plan-label="30">Выбрать</em></a>
-        <a class="plan" data-bot-link href="#"><span>3 месяца</span><strong data-plan-price="90"></strong><em data-plan-label="90">Выбрать</em></a>
-        <a class="plan" data-bot-link href="#"><span>6 месяцев</span><strong data-plan-price="180"></strong><em data-plan-label="180">Выбрать</em></a>
-        <a class="plan" data-bot-link href="#"><span>1 год</span><strong data-plan-price="365"></strong><em data-plan-label="365">Выбрать</em></a>
+        <a class="plan" data-bot-link href="https://t.me/mgnvpn_bot?startapp"><span>1 месяц</span><strong data-plan-price="30">от 75 ₽</strong><em data-plan-label="30">Выбрать</em></a>
+        <a class="plan" data-bot-link href="https://t.me/mgnvpn_bot?startapp"><span>3 месяца</span><strong data-plan-price="90">от 195 ₽</strong><em data-plan-label="90">Выбрать</em></a>
+        <a class="plan" data-bot-link href="https://t.me/mgnvpn_bot?startapp"><span>6 месяцев</span><strong data-plan-price="180">от 360 ₽</strong><em data-plan-label="180">Выбрать</em></a>
+        <a class="plan" data-bot-link href="https://t.me/mgnvpn_bot?startapp"><span>1 год</span><strong data-plan-price="365">от 585 ₽</strong><em data-plan-label="365">Выбрать</em></a>
       </div>
-      <p class="payment-note">Оплата через Telegram Stars или СБП. При продлении оплаченные дни суммируются.</p>
-    </section>
-
-    <section class="renew-section" id="renew">
-      <div class="section-title">
-        <div>
-          <h2>VPN слетел?</h2>
-          <p>Продлите подписку прямо на сайте по Telegram ID.</p>
-        </div>
-        <p>Подходит, если срок закончился и VPN уже перестал подключаться.</p>
-      </div>
-      <div class="renew-card">
-        <form id="id-payment-form" class="renew-form" novalidate>
-          <label class="renew-id-field">
-            <span>Telegram ID</span>
-            <input id="renew-user-id" name="user_id" type="text" inputmode="numeric" autocomplete="off" placeholder="Например, 123456789" maxlength="19" required>
-            <small>Это Telegram ID, который указан в главном меню бота MGN VPN.</small>
-          </label>
-          <div class="renew-plan-field">
-            <span class="renew-label">Выберите тариф</span>
-            <div id="renew-plan-options" class="renew-plan-options" aria-live="polite">
-              <div class="renew-plan-loading">Загружаем тарифы…</div>
-            </div>
-            <input id="renew-plan" name="plan_code" type="hidden" required>
-          </div>
-          <button class="button" id="renew-submit" type="submit">Перейти к оплате</button>
-          <p class="payment-note">Продолжая оплату, вы подтверждаете ознакомление с <a href="https://telegra.ph/PUBLICHNAYA-OFERTA-08-12-15" target="_blank" rel="noopener noreferrer">публичной офертой</a> и <a href="https://telegra.ph/POLITIKA-KONFIDENCIALNOSTI-08-12-99" target="_blank" rel="noopener noreferrer">политикой конфиденциальности</a>.</p>
-        </form>
-        <div class="renew-info">
-          <strong>Как это работает</strong>
-          <p>Введите именно <b>Telegram ID</b> из главного меню бота, выберите тариф и оплатите через СБП. После подтверждения платежа подписка продлится автоматически.</p>
-          <div id="renew-status" class="renew-status" aria-live="polite"></div>
-        </div>
-      </div>
+      <p class="payment-note">Подключение и продление подписки доступны в Telegram-боте.</p>
     </section>
 
     <section class="closing">
       <h2>Откройте бота.<br>Остальное просто.</h2>
       <div class="actions">
-        <a class="button" data-bot-link href="#">Открыть MGN VPN</a>
-        <a class="button button-outline" data-support-link href="#">Поддержка</a>
+        <a class="button" data-bot-link href="https://t.me/mgnvpn_bot?startapp">Открыть MGN VPN</a>
+        <a class="button button-outline" data-support-link href="https://t.me/mgnvpnsup">Поддержка</a>
       </div>
     </section>
   </main>
 
   <footer>
     <a class="footer-logo" href="#top" aria-label="MGN VPN — на главную"><img src="/static/assets/mgn-vpn-logo.webp?v=8" alt="MGN VPN"></a><span>© 2026</span>
-    <a href="https://telegra.ph/PUBLICHNAYA-OFERTA-08-12-15" target="_blank" rel="noopener noreferrer">Пользовательское соглашение</a><a href="https://telegra.ph/POLITIKA-KONFIDENCIALNOSTI-08-12-99" target="_blank" rel="noopener noreferrer">Политика конфиденциальности</a><a data-support-link href="#">Поддержка</a>
+    <a href="https://telegra.ph/PUBLICHNAYA-OFERTA-08-12-15" target="_blank" rel="noopener noreferrer">Пользовательское соглашение</a><a href="https://telegra.ph/POLITIKA-KONFIDENCIALNOSTI-08-12-99" target="_blank" rel="noopener noreferrer">Политика конфиденциальности</a><a data-support-link href="https://t.me/mgnvpnsup">Поддержка</a>
   </footer>
 
   <script src="/static/site/config.js?v=5"></script>
-  <script src="/static/site/app.js?v=6"></script>
+  <script src="/static/site/app.js?v=7"></script>
 </body>
 </html>

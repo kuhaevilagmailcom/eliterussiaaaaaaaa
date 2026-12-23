@@ -260,7 +260,10 @@ def test_http_security_routes_and_subscription(tmp_path, monkeypatch):
             assert agreement.status == privacy.status == 302
             assert agreement.headers['Location'] == 'https://telegra.ph/PUBLICHNAYA-OFERTA-08-12-15'
             assert privacy.headers['Location'] == 'https://telegra.ph/POLITIKA-KONFIDENCIALNOSTI-08-12-99'
-            assert all(f'{price} ₽' in root_html for price in (70,170,370,777))
+            assert all(f'от {price} ₽' in root_html for price in (75,195,360,585))
+            assert 'id-payment-form' not in root_html
+            assert 'Оплата по ID' not in root_html
+            assert 'https://t.me/mgnvpn_bot?startapp' in root_html
             assert 'bottomNav' in await app.text()
             health_response = await client.get('/api/miniapp/health')
             assert health_response.status == 200
